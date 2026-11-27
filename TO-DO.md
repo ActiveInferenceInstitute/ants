@@ -30,7 +30,7 @@ Implemented in commits `247de94` (code fixes), `a4bc393` (documentation), `8f2b0
 ## Medium
 
 - [x] README: full rewrite — overview grounded in the actual code, quick start, repo layout, citation, license — `README.md`
-- [x] Add `docs/` with index and two guides (running the simulations; model overview with configuration reference) — `docs/index.md`, `docs/running.md`, `docs/model.md`
+- [x] Add `docs/` with index and two guides (running the simulations; model overview with configuration reference) — `docs/index.md`, `docs/guides/running.md`, `docs/reference/model.md`
 - [x] Add `CITATION.cff` with validated YAML and preferred-citation for the published article (DOI 10.3389/fnbeh.2021.647732)
 - [x] Add `CONTRIBUTING.md` grounded in the repo's actual workflow (gate command, test expectations, `imgs/` hygiene) — `CONTRIBUTING.md` (✓ a4bc393; rewritten for the single gate in #13)
 - [x] Add `SECURITY.md` with private vulnerability reporting guidance

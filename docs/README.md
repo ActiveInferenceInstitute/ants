@@ -17,8 +17,8 @@ of every long-lived document in the repository.
 | --- | --- |
 | [`documentation-index.md`](documentation-index.md) | Flat index of long-lived documents, including the root-level ones. |
 | [`RUN_GUIDE.md`](RUN_GUIDE.md) | The gate entry point (`scripts/gate.py`), its arms, the CI job mapping, and where measured timings live. |
-| [`running.md`](running.md) | Installation, commands, outputs, and runtime notes, including the in-memory API smoke test. |
-| [`model.md`](model.md) | Environment, observations, MDP components, parameters, and the GNN specification. |
+| [`running.md`](guides/running.md) | Installation, commands, outputs, and runtime notes, including the in-memory API smoke test. |
+| [`model.md`](reference/model.md) | Environment, observations, MDP components, parameters, and the GNN specification. |
 | [`index.md`](index.md) | Pointer kept for old links; it forwards to this hub and the flat index. |
 
 ## Generated pages
@@ -47,5 +47,9 @@ split, keep relative links resolvable (checked by the `docs` arm:
 `uv run python scripts/gate.py docs`), and update this table plus
 [`documentation-index.md`](documentation-index.md) when you add a page. When
 `config.py` changes a dimension or the MDP structure, update
-[`model.md`](model.md) and [`../gnn/ant_colony_foraging.gnn.md`](../gnn/ant_colony_foraging.gnn.md)
+[`model.md`](reference/model.md) and [`../gnn/ant_colony_foraging.gnn.md`](../gnn/ant_colony_foraging.gnn.md)
 in the same change (see [`../AGENTS.md`](../AGENTS.md)).
+
+## Manuscript
+
+[Paper source and template render instructions](manuscript/README.md).

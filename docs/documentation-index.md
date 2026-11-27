@@ -22,8 +22,8 @@ Flat list of this repository's long-lived documents. The hub is
 | [`README.md`](README.md) | Documentation hub: what this folder is for and how it is maintained. |
 | [`index.md`](index.md) | Pointer to the hub and this index. |
 | [`RUN_GUIDE.md`](RUN_GUIDE.md) | The gate entry point, its arms, measured timings, and the CI job mapping. |
-| [`running.md`](running.md) | Installation, experiment commands, outputs, and the API smoke test. |
-| [`model.md`](model.md) | Environment, observations, MDP components, parameters, GNN specification. |
+| [`running.md`](guides/running.md) | Installation, experiment commands, outputs, and the API smoke test. |
+| [`model.md`](reference/model.md) | Environment, observations, MDP components, parameters, GNN specification. |
 
 ## Generated
 
@@ -46,3 +46,15 @@ Flat list of this repository's long-lived documents. The hub is
 | --- | --- |
 | [`../tests/README.md`](../tests/README.md) | Suite layout, coverage floor, and file reference. |
 | [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml) | The two CI jobs and the gate arms they run. |
+
+## Manuscript
+
+- [`manuscript/00_abstract.md`](manuscript/00_abstract.md)
+- [`manuscript/01_introduction.md`](manuscript/01_introduction.md)
+- [`manuscript/02_methods.md`](manuscript/02_methods.md)
+- [`manuscript/03_results.md`](manuscript/03_results.md)
+- [`manuscript/04_reproducibility.md`](manuscript/04_reproducibility.md)
+- [`manuscript/99_references.md`](manuscript/99_references.md)
+- [`manuscript/AGENTS.md`](manuscript/AGENTS.md)
+- [`manuscript/README.md`](manuscript/README.md)
+- [`manuscript/preamble.md`](manuscript/preamble.md)

@@ -1,0 +1,10 @@
+{
+  "claims": [
+    {
+      "claim_id": "grid_side_length",
+      "value": 40,
+      "artifact_path": "config.py",
+      "source": "config.py: GRID dimensions"
+    }
+  ]
+}
