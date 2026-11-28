@@ -4,7 +4,7 @@
 job key `gnn-conformance` and reads `gnn/upstream.json`, a
 `gnn-importer-pin/v1` record pinning
 `ActiveInferenceInstitute/Generalized_Notation_Notation` at `v5.2.0`
-(`a9ab7fd5e9f7f64bc491de566c2dcf7f92aa5749`).
+(`4a7cccce6d4d7cb483f00323ec5cdd79300f3464`).
 
 The job calls the `gnn` arm of `scripts/gate.py`, which reuses an explicit
 `GNN_ROOT` or a sibling checkout carrying the pinned revision. Otherwise, the
