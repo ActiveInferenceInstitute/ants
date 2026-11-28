@@ -48,8 +48,8 @@ enforced on the arm that measures it.
 
 - Canonical pin: [`../gnn/upstream.json`](../gnn/upstream.json), schema
   `gnn-importer-pin/v1`, pinning
-  `ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v5.1.0`
-  (commit `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`).
+  `ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v5.2.0`
+  (commit `a9ab7fd5e9f7f64bc491de566c2dcf7f92aa5749`).
 - The pin is read by `gnn.importers`, the reader shipped in that revision, not by a
   local copy. The arm runs `python -m gnn.importers check --repo .` from the pinned
   environment before the strict validator and the conformance tests.
@@ -81,7 +81,7 @@ The migration was blocked while the pin named `v5.0.3`
 (`8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`): that revision predates
 `src/gnn/importers.py`, so `python -m gnn.importers` failed with
 `No module named gnn.importers` in exactly the environment the arm builds. GNN
-`v5.1.0` (`75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`) ships the reader, so the pin
+`v5.2.0` (`a9ab7fd5e9f7f64bc491de566c2dcf7f92aa5749`) ships the reader, so the pin
 advanced to it in the same change that deleted the local reader. Nothing was
 vendored and no newer reader was overlaid on the old pinned parser.
 
