@@ -1,0 +1,30 @@
+paper:
+  title: "Reproducing the active-inference-inspired ant colony simulation"
+  subtitle: "An implementation companion to Friedman and colleagues, 2021"
+
+authors:
+  - name: "Repository documentation"
+
+publication:
+  repository_url: "https://github.com/ActiveInferenceInstitute/ants"
+  release_status: "unreleased"
+
+metadata:
+  language: "en"
+  license: "MIT"
+
+keywords:
+  - "ant colony simulation"
+  - "active inference"
+  - "Markov decision process"
+  - "reproducibility"
+
+manuscript_dir: "docs/manuscript"
+
+render:
+  formats:
+    pdf: true
+    html: true
+    slides: false
+    docx: false
+    epub: false

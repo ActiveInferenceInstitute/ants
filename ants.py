@@ -5,7 +5,7 @@ foraging described in Friedman et al. (2021), "Active Inferants: An Active
 Inference Framework for Ant Colony Behavior" (Front. Behav. Neurosci.
 15:647732). Simulated ants navigate a 40x40 grid, infer their location from
 local pheromone observations, and deposit pheromone on the way back from a
-food source; see docs/model.md for an overview.
+food source; see docs/reference/model.md for an overview.
 """
 
 from pathlib import Path
