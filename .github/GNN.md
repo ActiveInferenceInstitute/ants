@@ -3,8 +3,8 @@
 `gnn conformance (pinned)` is defined in `.github/workflows/ci.yml` under the
 job key `gnn-conformance` and reads `gnn/upstream.json`, a
 `gnn-importer-pin/v1` record pinning
-`ActiveInferenceInstitute/Generalized_Notation_Notation` at `v5.1.0`
-(`75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`).
+`ActiveInferenceInstitute/Generalized_Notation_Notation` at `v5.2.0`
+(`a9ab7fd5e9f7f64bc491de566c2dcf7f92aa5749`).
 
 The job calls the `gnn` arm of `scripts/gate.py`, which reuses an explicit
 `GNN_ROOT` or a sibling checkout carrying the pinned revision. Otherwise, the
