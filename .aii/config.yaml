@@ -34,10 +34,10 @@ artifacts:
 - path: docs/README.md
   kind: doc
   description: Documentation folder guide and index.
-- path: docs/running.md
+- path: docs/guides/running.md
   kind: doc
   description: Installation, commands, outputs, and runtime notes.
-- path: docs/model.md
+- path: docs/reference/model.md
   kind: doc
   description: Model and environment overview with configuration reference.
 - path: CONTRIBUTING.md

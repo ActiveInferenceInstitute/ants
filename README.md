@@ -12,8 +12,8 @@ The simulation models ant-colony foraging in a 40 × 40 T-maze. Individual simul
 - [Documentation hub](docs/README.md) — the folder guide for `docs/`.
 - [Documentation index](docs/documentation-index.md) — the flat list of long-lived documents.
 - [Gate and CI run guide](docs/RUN_GUIDE.md) — the gate entry point, its arms, and measured timings.
-- [Running the simulations](docs/running.md) — installation, commands, outputs, and runtime notes.
-- [Model overview](docs/model.md) — environment, observations, MDP components, and parameters.
+- [Running the simulations](docs/guides/running.md) — installation, commands, outputs, and runtime notes.
+- [Model overview](docs/reference/model.md) — environment, observations, MDP components, and parameters.
 - [Tests](tests/README.md) — what the suite covers and how to run it.
 - [Contributing](CONTRIBUTING.md) — scope, tests, and development guidance.
 - [Review TODO](TO-DO.md) — documentation review findings and status.
@@ -30,7 +30,7 @@ python3 -m venv .venv
 
 With [uv](https://docs.astral.sh/uv/), the same setup is `uv sync --extra dev` followed by `uv run figure_1.py`.
 
-The figure scripts create an `imgs/` directory containing PNG snapshots, GIFs, NumPy arrays, text summaries, and (for `figure_1.py`) path plots. Generated output is ignored by Git. The default experiments are intentionally larger runs; see [Running the simulations](docs/running.md) for the smaller API smoke test and experiment details.
+The figure scripts create an `imgs/` directory containing PNG snapshots, GIFs, NumPy arrays, text summaries, and (for `figure_1.py`) path plots. Generated output is ignored by Git. The default experiments are intentionally larger runs; see [Running the simulations](docs/guides/running.md) for the smaller API smoke test and experiment details.
 
 ## Tests
 
