@@ -74,13 +74,13 @@ The arm first runs `python -m gnn.importers check --repo .` from the pinned envi
 which reads the pin and validates the specification with the pinned parser; the gate then
 parses the specification with the pinned GNN extractor and checks the extracted matrices
 against `ants.py`. The test module runs the same model checks under pytest and skips only
-the pinned-parser half when the GNN checkout is unavailable. When editing the
-specification, start from GNN's [Start Here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.1.0/docs/START_HERE.md),
-[framework integration guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.1.0/docs/gnn/integration/framework_integration_guide.md),
-and [syntax reference](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.1.0/docs/gnn/reference/gnn_syntax.md).
+the pinned-parser half when the GNN checkout is unavailable. For specification
+edits, use the guides at the pinned GNN release. Start with [Start Here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.3.0/docs/START_HERE.md),
+the [framework integration guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.3.0/docs/gnn/integration/framework_integration_guide.md),
+and the [syntax reference](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.3.0/docs/gnn/reference/gnn_syntax.md).
 For the wider picture (the adoption patterns sibling repositories use, pin discipline, and
 the drift guard these checks implement), see GNN's
-[downstream adoption guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.1.0/docs/gnn/integration/downstream_adoption.md).
+[downstream adoption guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.3.0/docs/gnn/integration/downstream_adoption.md).
 
 ### Related repositories
 
