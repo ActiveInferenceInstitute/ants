@@ -49,7 +49,10 @@ CI runs `python -m gnn.importers check --repo .` from the pinned environment, th
 strict validator, and `tests/test_gnn_conformance.py` in the
 `gnn conformance (pinned)` job (key `gnn-conformance`), which fetches the pinned
 revision from the public upstream repository and provisions its interpreter, so
-the pin is re-checked on every push and pull request.
+the pin is re-checked on every push and pull request. Hosted GitHub Actions is
+currently unavailable for the organization; run the local gate on the exact PR
+head — `uv run python scripts/gate.py all` — and record its output as the
+evidence.
 
 ## Editing the model
 

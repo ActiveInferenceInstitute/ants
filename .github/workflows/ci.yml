@@ -1,3 +1,6 @@
+# Hosted GitHub Actions is currently unavailable for the organization, so these
+# jobs do not run on push or pull request. The local gate on the exact PR head —
+# `uv run python scripts/gate.py all` — is the evidence.
 name: CI
 
 on:
