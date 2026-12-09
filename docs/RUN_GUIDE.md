@@ -48,8 +48,8 @@ enforced on the arm that measures it.
 
 - Canonical pin: [`../gnn/upstream.json`](../gnn/upstream.json), schema
   `gnn-importer-pin/v1`, pinning
-  `ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v5.4.0`
-  (commit `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`).
+  `ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v6.0.0`
+  (commit `574a43ed25670d52e1e6c0a8418ab25cb2f47041`).
 - The pin is read by `gnn.importers`, the reader shipped in that revision, not by a
   local copy. The arm runs `python -m gnn.importers check --repo .` from the pinned
   environment before the strict validator and the conformance tests.
@@ -105,6 +105,7 @@ version-reporting step and per-job Python-version split are gone: provisioning
 lives in the `gnn` arm and `scripts/gate.py` appends the arm table to
 `$GITHUB_STEP_SUMMARY`.
 
-GitHub Actions is billing-locked for this organization, so the local arms are
-the only executable gate; a green local `uv run python scripts/gate.py all` is
-the evidence recorded in pull requests.
+Hosted GitHub Actions is currently unavailable for the organization (the `CI`
+workflow is disabled), so the local arms are the only executable gate. The local
+gate on the exact PR head — `uv run python scripts/gate.py all` — is the evidence
+recorded in pull requests.
