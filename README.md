@@ -49,7 +49,7 @@ against the pinned parser. The arm table, measured timings, and the CI job
 mapping are in [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md) and
 [`docs/_generated/gate-metrics.md`](docs/_generated/gate-metrics.md).
 
-Continuous integration runs the same gate arms on every push and pull request (see `.github/workflows/ci.yml`).
+Continuous integration is defined in `.github/workflows/ci.yml` and runs the same gate arms on every push and pull request. Hosted GitHub Actions is currently unavailable for the organization, so the local gate on the exact PR head — `uv run python scripts/gate.py all` — is the evidence.
 
 ## Model specification (GNN)
 
@@ -75,12 +75,12 @@ which reads the pin and validates the specification with the pinned parser; the 
 parses the specification with the pinned GNN extractor and checks the extracted matrices
 against `ants.py`. The test module runs the same model checks under pytest and skips only
 the pinned-parser half when the GNN checkout is unavailable. For specification
-edits, use the guides at the pinned GNN release. Start with [Start Here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.4.0/docs/START_HERE.md),
-the [framework integration guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.4.0/docs/gnn/integration/framework_integration_guide.md),
-and the [syntax reference](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.4.0/docs/gnn/reference/gnn_syntax.md).
+edits, use the guides at the pinned GNN release. Start with [Start Here](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v6.0.0/docs/START_HERE.md),
+the [framework integration guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v6.0.0/docs/gnn/integration/framework_integration_guide.md),
+and the [syntax reference](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v6.0.0/docs/gnn/reference/gnn_syntax.md).
 For the wider picture (the adoption patterns sibling repositories use, pin discipline, and
 the drift guard these checks implement), see GNN's
-[downstream adoption guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v5.4.0/docs/gnn/integration/downstream_adoption.md).
+[downstream adoption guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/v6.0.0/docs/gnn/integration/downstream_adoption.md).
 
 ### Related repositories
 
