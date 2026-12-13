@@ -53,3 +53,10 @@ in the same change (see [`../AGENTS.md`](../AGENTS.md)).
 ## Manuscript
 
 [Paper source and template render instructions](manuscript/README.md).
+
+## How does a local choice alter the next ant’s environment?
+
+Trace one move from the [local decision rule](manuscript/02_methods.md) to the
+pheromone field. Use the [reproduction procedure](manuscript/04_reproducibility.md) to
+identify the update order and random inputs for the figure. Compare field values at the
+same point in the update cycle before comparing paths.
