@@ -1,0 +1,40 @@
+{
+  "schema": "aii-host-skill-bundle/v1",
+  "host_repository": "ActiveInferenceInstitute/ants",
+  "host_baseline": "72fb1e19fbad4933dc222f17b0057823180ce41c",
+  "skills_source": {
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
+    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
+  },
+  "selected_ids": [
+    "aii-discrete-perception",
+    "aii-reproduce-artifact",
+    "aii-trace-research-claim"
+  ],
+  "selection": {
+    "repository": "ActiveInferenceInstitute/ants",
+    "revision": "a835afff060fde25827f9a03846e05eaed71cc43",
+    "url": "https://github.com/ActiveInferenceInstitute/ants/blob/a835afff060fde25827f9a03846e05eaed71cc43/docs/RUN_GUIDE.md",
+    "direct_skills": [
+      "aii-discrete-perception",
+      "aii-reproduce-artifact"
+    ],
+    "prerequisite_skills": [
+      "aii-trace-research-claim"
+    ],
+    "routes": [
+      {
+        "route_id": "repo-401134882",
+        "revision": "a835afff060fde25827f9a03846e05eaed71cc43",
+        "url": "https://github.com/ActiveInferenceInstitute/ants/blob/a835afff060fde25827f9a03846e05eaed71cc43/docs/RUN_GUIDE.md",
+        "runtime": null,
+        "skills": [
+          "aii-discrete-perception",
+          "aii-reproduce-artifact"
+        ],
+        "qualification": "reference",
+        "run_ids": []
+      }
+    ]
+  }
+}
