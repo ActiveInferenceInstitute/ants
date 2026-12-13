@@ -1,5 +1,21 @@
 # Reproducing the active-inference-inspired ant colony simulation
 
+## Reading the cover
+
+Before running Template stage 03, stage the page-two figure from the repository root. The cover itself resolves directly from the manuscript directory.
+
+```sh
+mkdir -p output/figures
+cp docs/manuscript/figures/steps.png docs/manuscript/figures/figure_registry.json output/figures/
+```
+
+[How a trail carries information](front_steps.md) follows the title page. Rebuild its [source diagram](figures/steps.svg) with the same command using `steps` in place of `cover`.
+
+A three by three neighborhood in a forty by forty environment. Each cell has ten pheromone levels. Nine displacements include staying still.
+
+The [editable drawing](figures/cover.svg) supplies the [print image](figures/cover.png). To rebuild it from this directory, run `rsvg-convert -w 2240 -o figures/cover.png figures/cover.svg`.
+
+
 This repository report documents the public implementation and its evidence.
 Start with the [abstract](00_abstract.md) and [introduction](01_introduction.md).
 The numbered Markdown sources assemble in order. [Configuration](config.yaml)

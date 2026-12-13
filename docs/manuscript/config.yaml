@@ -1,9 +1,15 @@
 paper:
+  frontmatter:
+    - front_steps.md
+  cover:
+    image: figures/cover.png
+    alt: "A three by three neighborhood in a forty by forty environment. Each cell has ten pheromone levels. Nine displacements include staying still."
   title: "Reproducing the active-inference-inspired ant colony simulation"
   subtitle: "An implementation companion to Friedman and colleagues, 2021"
 
 authors:
   - name: "Repository documentation"
+    orcid_status: "Not applicable to a documentation edition"
 
 publication:
   repository_url: "https://github.com/ActiveInferenceInstitute/ants"
