@@ -1,0 +1,13 @@
+{
+  "figures": [
+    {
+      "caption": "Each ant reads the surrounding pheromone levels. Update state beliefs using the previous action. A returning ant retraces its path and deposits pheromone.",
+      "filename": "steps.png",
+      "generated_by": "docs/manuscript/figures/steps.svg",
+      "label": "fig:opening-steps",
+      "metadata": {
+        "alt_text": "Each ant reads the surrounding pheromone levels. Update state beliefs using the previous action. A returning ant retraces its path and deposits pheromone."
+      }
+    }
+  ]
+}
