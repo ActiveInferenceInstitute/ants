@@ -1,20 +1,13 @@
 {
-  "schema": "aii-host-skill-bundle/v1",
+  "host_baseline": "31a588da12cfc8632549cb913028dd70e9369813",
   "host_repository": "ActiveInferenceInstitute/ants",
-  "host_baseline": "72fb1e19fbad4933dc222f17b0057823180ce41c",
-  "skills_source": {
-    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
-    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
-  },
+  "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
     "aii-discrete-perception",
     "aii-reproduce-artifact",
     "aii-trace-research-claim"
   ],
   "selection": {
-    "repository": "ActiveInferenceInstitute/ants",
-    "revision": "a835afff060fde25827f9a03846e05eaed71cc43",
-    "url": "https://github.com/ActiveInferenceInstitute/ants/blob/a835afff060fde25827f9a03846e05eaed71cc43/docs/RUN_GUIDE.md",
     "direct_skills": [
       "aii-discrete-perception",
       "aii-reproduce-artifact"
@@ -22,19 +15,26 @@
     "prerequisite_skills": [
       "aii-trace-research-claim"
     ],
+    "repository": "ActiveInferenceInstitute/ants",
+    "revision": "a835afff060fde25827f9a03846e05eaed71cc43",
     "routes": [
       {
-        "route_id": "repo-401134882",
+        "qualification": "reference",
         "revision": "a835afff060fde25827f9a03846e05eaed71cc43",
-        "url": "https://github.com/ActiveInferenceInstitute/ants/blob/a835afff060fde25827f9a03846e05eaed71cc43/docs/RUN_GUIDE.md",
+        "route_id": "repo-401134882",
+        "run_ids": [],
         "runtime": null,
         "skills": [
           "aii-discrete-perception",
           "aii-reproduce-artifact"
         ],
-        "qualification": "reference",
-        "run_ids": []
+        "url": "https://github.com/ActiveInferenceInstitute/ants/blob/a835afff060fde25827f9a03846e05eaed71cc43/docs/RUN_GUIDE.md"
       }
-    ]
+    ],
+    "url": "https://github.com/ActiveInferenceInstitute/ants/blob/a835afff060fde25827f9a03846e05eaed71cc43/docs/RUN_GUIDE.md"
+  },
+  "skills_source": {
+    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
