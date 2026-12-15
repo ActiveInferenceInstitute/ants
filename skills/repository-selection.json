@@ -1,5 +1,5 @@
 {
-  "host_baseline": "31a588da12cfc8632549cb913028dd70e9369813",
+  "host_baseline": "85c2af08a5adc4165e62c15718eba04d752e93cf",
   "host_repository": "ActiveInferenceInstitute/ants",
   "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
@@ -34,7 +34,7 @@
     "url": "https://github.com/ActiveInferenceInstitute/ants/blob/a835afff060fde25827f9a03846e05eaed71cc43/docs/RUN_GUIDE.md"
   },
   "skills_source": {
-    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "commit": "472c77a40b751349e09583bae328e5879249ee55",
     "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
