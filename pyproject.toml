@@ -15,6 +15,7 @@ dependencies = [
     "numpy>=1.21",
     "matplotlib>=3.5",
     "imageio>=2.9",
+    "pillow",
 ]
 
 [project.optional-dependencies]
