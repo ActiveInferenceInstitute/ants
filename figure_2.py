@@ -6,10 +6,12 @@ import re
 from pathlib import Path
 from secrets import randbits
 from stat import S_ISREG
+from struct import error as StructError
 from uuid import uuid4
 from zlib import crc32
 
 import numpy as np
+from PIL import Image, ImageSequence
 
 import config as cf
 from ants import main
@@ -69,6 +71,19 @@ def _replication_file(name):
     return path
 
 
+def _require_replication_image(name, image_format):
+    path = _replication_file(name)
+    try:
+        with Image.open(path, formats=[image_format]) as image:
+            # Decode each frame without retaining the animation or copying pixel arrays.
+            for frame in ImageSequence.Iterator(image):
+                frame.load()
+    except (
+        OSError, SyntaxError, ValueError, IndexError, StructError, Image.DecompressionBombError,
+    ) as exc:
+        raise ValueError(f"unreadable replication image: {path}") from exc
+
+
 def _require_replication_artifacts(artifact_prefix, num_steps, colony_size):
     history = _replication_file(f"{artifact_prefix}_round_trips.npy")
     if _completed_steps(history) != num_steps:
@@ -87,10 +102,10 @@ def _require_replication_artifacts(artifact_prefix, num_steps, colony_size):
         if shape != (num_steps, colony_size, 2) or dtype.kind != "O" or not handle.read(1):
             raise ValueError(f"incomplete location history: {locations}")
 
-    _replication_file(f"{artifact_prefix}.gif")
+    _require_replication_image(f"{artifact_prefix}.gif", "GIF")
     # Match the zero-based snapshot cadence in ants.main.
     for step in range(0, num_steps, max(1, num_steps // 20)):
-        _replication_file(f"{artifact_prefix}_{step}.png")
+        _require_replication_image(f"{artifact_prefix}_{step}.png", "PNG")
 
 
 def run_comparison(

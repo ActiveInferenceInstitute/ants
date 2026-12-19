@@ -11,7 +11,7 @@ python3 -m venv .venv
 
 With [uv](https://docs.astral.sh/uv/): `uv sync --extra dev`.
 
-The runtime dependencies (numpy, matplotlib, imageio) are declared in `pyproject.toml`; the exact resolved versions are pinned in `uv.lock`. No command-line entry point is provided — the scripts are run directly from the repository root so their relative `imgs/` output paths resolve correctly.
+The runtime dependencies (numpy, matplotlib, imageio, Pillow) are declared in `pyproject.toml`; the exact resolved versions are pinned in `uv.lock`. No command-line entry point is provided — the scripts are run directly from the repository root so their relative `imgs/` output paths resolve correctly.
 
 ## Reproduce the default experiments
 
@@ -39,6 +39,11 @@ Each run exclusively creates its directory; reusing an identity refuses rather t
 overwriting even a partial run. `imgs/<condition>_<batch>.jsonl` receives a record
 only after that run succeeds, including its settings, preference values, results,
 and artifact prefix. Failed runs retain any partial artifacts without a success record.
+
+Run `python figure_2.py --check-replication BATCH` with the project environment to
+check an existing batch from both policy variants without rerunning simulations.
+A run with a missing or unreadable GIF or scheduled PNG snapshot is incomplete,
+even if its JSONL record exists. This check does not establish scientific replication.
 
 ## Small API smoke test
 

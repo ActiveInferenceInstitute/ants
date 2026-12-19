@@ -9,6 +9,7 @@ from pathlib import Path
 import imageio
 import numpy as np
 import pytest
+from PIL import Image
 
 import ants as implementation
 import config as cf
@@ -317,7 +318,25 @@ def test_full_replication_requires_exactly_one_complete_run_per_policy_size_and_
         with pytest.raises(ValueError, match="not a nonempty file") as empty:
             gradual.require_full_replication(batch)
         assert str(artifact) in str(empty.value)
+        if suffix.endswith((".gif", ".png")):
+            artifact.write_bytes(original[:1])
+            with pytest.raises(ValueError, match="unreadable replication image") as unreadable:
+                gradual.require_full_replication(batch)
+            assert str(artifact) in str(unreadable.value)
         artifact.write_bytes(original)
+
+    animation = Path(f"{prefix}.gif")
+    original = animation.read_bytes()
+    # Use distinct frames so the encoder cannot merge them. Damage only the second frame.
+    frames = np.random.default_rng(32).integers(0, 256, (2, 32, 32), dtype=np.uint8)
+    imageio.mimsave(animation, frames)
+    animation.write_bytes(animation.read_bytes()[:-128])
+    with Image.open(animation) as image:
+        image.load()
+        image.seek(1)
+    with pytest.raises(ValueError, match=r"unreadable replication image: .*\.gif"):
+        gradual.require_full_replication(batch)
+    animation.write_bytes(original)
 
     locations = Path(f"{prefix}_locations.npy")
     original = locations.read_bytes()
