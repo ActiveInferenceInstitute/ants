@@ -69,7 +69,7 @@ Implemented in commits `247de94` (code fixes), `a4bc393` (documentation), `8f2b0
 - [ ] A5: exact-pin source conformance passed (14 tests plus strict validator, v5.0.3); full dependency/integration acceptance remains open. Do not conflate source proof with installed-origin or release qualification.
 - [ ] A6: scientific-owner review of the proposed expectation/equation prose; no equation changes admitted.
 
-Evidence: fresh GitVault `test` execution on 2026-11-13, 48 focused behavioral
+Evidence: local test execution on 2026-11-13, 48 focused behavioral
 tests passed, no skips, source unchanged, descendants reaped. This is not a
 coverage, release, or full scientific-campaign result. Earlier dated closures
 below and above remain historical evidence.
