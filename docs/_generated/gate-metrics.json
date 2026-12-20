@@ -49,7 +49,7 @@
       "docs": {
         "arm": "docs",
         "commands": [
-          "python /Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/ants/scripts/check_docs.py"
+          "python ./scripts/check_docs.py"
         ],
         "exit_code": 0,
         "facts": {},
@@ -62,7 +62,7 @@
         "arm": "gnn",
         "commands": [
           "python -m gnn.importers check --repo .",
-          "python /Users/friedman/Documents/Git/gitvault/Username/ActiveInferenceInstitute/Public/ants/scripts/validate_gnn_spec.py",
+          "python ./scripts/validate_gnn_spec.py",
           "python -m pytest tests/test_gnn_conformance.py -q --no-cov"
         ],
         "exit_code": 0,
