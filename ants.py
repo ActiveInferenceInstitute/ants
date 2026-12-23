@@ -28,7 +28,6 @@ class Ant:
         self.x_pos = init_x
         self.y_pos = init_y
         self.traj = [(init_x, init_y)]
-        self.distance = []
         self.backward_step = 0
         self.is_returning = False
 
@@ -36,12 +35,10 @@ class Ant:
         self.x_pos = x_pos
         self.y_pos = y_pos
         self.traj.append((x_pos, y_pos))
-        self.distance.append(dis(x_pos, y_pos, cf.INIT_X, cf.INIT_Y))
 
     def update_backward(self, x_pos, y_pos):
         self.x_pos = x_pos
         self.y_pos = y_pos
-        self.distance.append(dis(x_pos, y_pos, cf.INIT_X, cf.INIT_Y))
 
 
 class Env:
@@ -213,8 +210,6 @@ class MDP:
 
     def step(self, obs):
         """ state inference """
-        likelihood = self.lnA[obs, :]
-        likelihood = likelihood[:, np.newaxis]
         prior = np.dot(self.B[self.prev_action], self.sQ)
         prior = np.log(prior)
         self.sQ = self.softmax(prior)
@@ -357,7 +352,8 @@ def main(num_steps, init_ants, max_ants, C, save=True, switch=False, name="", an
             ant_locations.append([[ant.x_pos, ant.y_pos] for ant in ants])
 
     if save:
-        save_gif(imgs, f"imgs/{name}.gif")
+        if imgs:
+            save_gif(imgs, f"imgs/{name}.gif")
         ant_locations = np.array(ant_locations, dtype=object)
         round_trips_over_time = np.array(round_trips_over_time)
         np.save(f"imgs/{name}_locations", ant_locations)

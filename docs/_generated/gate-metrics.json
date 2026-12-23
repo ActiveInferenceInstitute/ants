@@ -49,30 +49,30 @@
       "docs": {
         "arm": "docs",
         "commands": [
-          "python ./scripts/check_docs.py"
+          "python scripts/check_docs.py"
         ],
         "exit_code": 0,
         "facts": {},
-        "measured_at": "2026-11-12T16:24:43Z",
+        "measured_at": "2026-12-23T02:37:53Z",
         "platform": "darwin-arm64",
         "python": "3.15.2",
-        "seconds": 0.21
+        "seconds": 0.04
       },
       "gnn": {
         "arm": "gnn",
         "commands": [
           "python -m gnn.importers check --repo .",
-          "python ./scripts/validate_gnn_spec.py",
+          "python scripts/validate_gnn_spec.py",
           "python -m pytest tests/test_gnn_conformance.py -q --no-cov"
         ],
         "exit_code": 0,
         "facts": {
-          "tests_passed": "5"
+          "tests_passed": "7"
         },
-        "measured_at": "2026-11-12T16:24:54Z",
+        "measured_at": "2026-12-23T02:38:14Z",
         "platform": "darwin-arm64",
         "python": "3.15.2",
-        "seconds": 2.12
+        "seconds": 2.51
       },
       "lint": {
         "arm": "lint",
@@ -83,10 +83,10 @@
         "facts": {
           "ruff": "true"
         },
-        "measured_at": "2026-11-12T16:24:42Z",
+        "measured_at": "2026-12-23T02:37:53Z",
         "platform": "darwin-arm64",
         "python": "3.15.2",
-        "seconds": 0.09
+        "seconds": 0.03
       },
       "test": {
         "arm": "test",
@@ -96,12 +96,12 @@
         "exit_code": 0,
         "facts": {
           "coverage_percent": "100.00",
-          "tests_passed": "35"
+          "tests_passed": "64"
         },
-        "measured_at": "2026-11-12T16:24:51Z",
+        "measured_at": "2026-12-23T02:38:04Z",
         "platform": "darwin-arm64",
         "python": "3.15.2",
-        "seconds": 8.61
+        "seconds": 10.76
       },
       "test-fast": {
         "arm": "test-fast",
@@ -110,16 +110,16 @@
         ],
         "exit_code": 0,
         "facts": {
-          "tests_passed": "37"
+          "tests_passed": "63"
         },
-        "measured_at": "2026-11-12T13:01:48Z",
+        "measured_at": "2026-12-23T02:38:11Z",
         "platform": "darwin-arm64",
         "python": "3.15.2",
-        "seconds": 8.43
+        "seconds": 7.05
       }
     },
     "label": "scripts/gate.py on this host",
-    "measured_at": "2026-11-12T16:24:54Z",
+    "measured_at": "2026-12-23T02:38:14Z",
     "platform": "darwin-arm64",
     "python": "3.15.2"
   },
