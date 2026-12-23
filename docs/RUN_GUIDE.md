@@ -18,7 +18,7 @@ uv run python scripts/gate.py all          # every arm, stopping at the first fa
 
 | Arm | Command (as run by `scripts/gate.py`) | What it proves |
 | --- | --- | --- |
-| `lint` | `python -m ruff check .` | Style and import hygiene across the tree. |
+| `lint` | `python -m ruff check .`<br>`python -m ruff format --check .` | Style and import hygiene across the tree. |
 | `test-fast` | `python -m pytest -q --no-cov -m "not slow"` | The suite minus the `slow`-marked full simulation; coverage instrumentation is off, so the 90% floor does not apply. |
 | `test` | `python -m pytest` | Full suite with the `--cov-fail-under=90` floor from `pyproject.toml`. |
 | `docs` | `python scripts/check_docs.py` | Every relative link in tracked Markdown resolves, and the generated metrics page matches its JSON source. |

@@ -56,7 +56,7 @@ def _records(summary_path):
 
 def _completed_steps(history_path):
     history = np.load(history_path, mmap_mode="r", allow_pickle=False)
-    steps, = history.shape
+    (steps,) = history.shape
     return steps
 
 
@@ -79,7 +79,12 @@ def _require_replication_image(name, image_format):
             for frame in ImageSequence.Iterator(image):
                 frame.load()
     except (
-        OSError, SyntaxError, ValueError, IndexError, StructError, Image.DecompressionBombError,
+        OSError,
+        SyntaxError,
+        ValueError,
+        IndexError,
+        StructError,
+        Image.DecompressionBombError,
     ) as exc:
         raise ValueError(f"unreadable replication image: {path}") from exc
 
@@ -109,7 +114,14 @@ def _require_replication_artifacts(artifact_prefix, num_steps, colony_size):
 
 
 def run_comparison(
-    preference, prior, *, num_steps, colony_size, batch_id=None, repetition=1, seed=None,
+    preference,
+    prior,
+    *,
+    num_steps,
+    colony_size,
+    batch_id=None,
+    repetition=1,
+    seed=None,
 ):
     """Save one successful run, isolating exploratory runs from replication records."""
     if prior.shape != (cf.NUM_OBSERVATIONS, 1):
@@ -135,7 +147,11 @@ def run_comparison(
 
     root = _OUTPUT if is_replication else _OUTPUT / "smoke"
     condition, run_id, summary_path, artifact_prefix = _run_paths(
-        root, preference, batch_id, colony_size, repetition,
+        root,
+        preference,
+        batch_id,
+        colony_size,
+        repetition,
     )
     if any(row.get("repetition") == repetition for row in _records(summary_path)):
         raise FileExistsError(f"repetition already recorded: {summary_path} #{repetition}")
@@ -147,8 +163,13 @@ def run_comparison(
     try:
         np.random.seed(seed)
         num_round_trips, _paths, coeff = main(
-            num_steps=num_steps, init_ants=colony_size, max_ants=colony_size, C=prior,
-            save=True, switch=True, name=str(artifact_prefix.relative_to(_OUTPUT)),
+            num_steps=num_steps,
+            init_ants=colony_size,
+            max_ants=colony_size,
+            C=prior,
+            save=True,
+            switch=True,
+            name=str(artifact_prefix.relative_to(_OUTPUT)),
         )
     finally:
         np.random.set_state(random_state)
@@ -162,15 +183,25 @@ def run_comparison(
             raise ValueError(f"{run_id} completed {completed_steps} of {num_steps} steps")
     print(f"num_round_trips_{colony_size} {num_round_trips} / coeff {coeff}")
     record = {
-        "run_id": run_id, "batch_id": batch_id, "condition": condition,
+        "run_id": run_id,
+        "batch_id": batch_id,
+        "condition": condition,
         "mode": "replication" if is_replication else "smoke",
-        "repetition": repetition, "seed": seed, "colony_size": colony_size,
-        "num_steps": num_steps, "completed_steps": completed_steps,
-        "init_ants": colony_size, "max_ants": colony_size,
-        "initial_food_location": initial_food, "switch": True,
-        "preference": preference, "preference_values": preference_values,
-        "num_round_trips": int(num_round_trips), "coeff": float(coeff),
-        "artifact_prefix": str(artifact_prefix), "summary_path": str(summary_path),
+        "repetition": repetition,
+        "seed": seed,
+        "colony_size": colony_size,
+        "num_steps": num_steps,
+        "completed_steps": completed_steps,
+        "init_ants": colony_size,
+        "max_ants": colony_size,
+        "initial_food_location": initial_food,
+        "switch": True,
+        "preference": preference,
+        "preference_values": preference_values,
+        "num_round_trips": int(num_round_trips),
+        "coeff": float(coeff),
+        "artifact_prefix": str(artifact_prefix),
+        "summary_path": str(summary_path),
     }
     with summary_path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, sort_keys=True) + "\n")
@@ -194,16 +225,28 @@ def require_full_replication(batch_id):
                 if repetition in seeds:
                     raise ValueError(f"duplicate repetition in {summary_path}: {repetition}")
                 condition, run_id, _, artifact_prefix = _run_paths(
-                    _OUTPUT, preference, batch_id, colony_size, repetition,
+                    _OUTPUT,
+                    preference,
+                    batch_id,
+                    colony_size,
+                    repetition,
                 )
                 expected = {
-                    "run_id": run_id, "batch_id": batch_id, "condition": condition,
-                    "mode": "replication", "preference": preference, "colony_size": colony_size,
-                    "num_steps": NUM_STEPS, "completed_steps": NUM_STEPS,
-                    "init_ants": colony_size, "max_ants": colony_size,
-                    "initial_food_location": cf.FOOD_LOCATION, "switch": True,
+                    "run_id": run_id,
+                    "batch_id": batch_id,
+                    "condition": condition,
+                    "mode": "replication",
+                    "preference": preference,
+                    "colony_size": colony_size,
+                    "num_steps": NUM_STEPS,
+                    "completed_steps": NUM_STEPS,
+                    "init_ants": colony_size,
+                    "max_ants": colony_size,
+                    "initial_food_location": cf.FOOD_LOCATION,
+                    "switch": True,
                     "preference_values": list(cf.T_MAZE_PREFERENCES[preference]),
-                    "artifact_prefix": str(artifact_prefix), "summary_path": str(summary_path),
+                    "artifact_prefix": str(artifact_prefix),
+                    "summary_path": str(summary_path),
                 }
                 seed = row.get("seed")
                 if (
@@ -254,8 +297,11 @@ def run_comparison_cli(run):
             for index, colony_size in enumerate(COLONY_SIZES):
                 offset = (repetition - 1) * len(COLONY_SIZES) + index
                 run(
-                    batch_id=batch_id, repetition=repetition, seed=(seed + offset) % _SEED_LIMIT,
-                    num_steps=NUM_STEPS, colony_size=colony_size,
+                    batch_id=batch_id,
+                    repetition=repetition,
+                    seed=(seed + offset) % _SEED_LIMIT,
+                    num_steps=NUM_STEPS,
+                    colony_size=colony_size,
                 )
     except (ValueError, OSError) as exc:
         parser.exit(1, f"{exc}\n")
@@ -263,8 +309,13 @@ def run_comparison_cli(run):
 
 def run(*, num_steps, colony_size, batch_id=None, repetition=1, seed=None):
     return run_comparison(
-        "gradual", C, num_steps=num_steps, colony_size=colony_size,
-        batch_id=batch_id, repetition=repetition, seed=seed,
+        "gradual",
+        C,
+        num_steps=num_steps,
+        colony_size=colony_size,
+        batch_id=batch_id,
+        repetition=repetition,
+        seed=seed,
     )
 
 

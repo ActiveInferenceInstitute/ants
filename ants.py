@@ -76,8 +76,10 @@ class Env:
                 valid = False
             if orig_x <= cf.WALL_RIGHT and x_pos >= cf.WALL_RIGHT:
                 valid = False
-        if orig_y <= cf.WALL_TOP and y_pos > cf.WALL_TOP and (
-            (x_pos < cf.WALL_LEFT) or (x_pos > cf.WALL_RIGHT)
+        if (
+            orig_y <= cf.WALL_TOP
+            and y_pos > cf.WALL_TOP
+            and ((x_pos < cf.WALL_LEFT) or (x_pos > cf.WALL_RIGHT))
         ):
             valid = False
         return valid
@@ -209,7 +211,7 @@ class MDP:
         self.prev_action = self.random_action()
 
     def step(self, obs):
-        """ state inference """
+        """state inference"""
         prior = np.dot(self.B[self.prev_action], self.sQ)
         prior = np.log(prior)
         self.sQ = self.softmax(prior)
