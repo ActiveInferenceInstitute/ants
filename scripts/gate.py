@@ -342,7 +342,10 @@ def run_arm(arm: Arm) -> dict:
     entry = {
         "arm": arm.name,
         "commands": [
-            " ".join(command).replace(pinned_python, "python").replace(sys.executable, "python")
+            " ".join(command)
+            .replace(pinned_python, "python")
+            .replace(sys.executable, "python")
+            .replace(str(REPO_ROOT) + os.sep, "")
             for command in commands
         ],
         "exit_code": status,

@@ -32,5 +32,3 @@ T_MAZE_PREFERENCES = {
     "gradual": tuple(range(NUM_OBSERVATIONS)),
     "strict": (0, 0, 0, 0, 0, 1, 2, 3, 4, 5),
 }
-
-MAX_LEN = 500

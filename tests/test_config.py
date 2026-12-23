@@ -32,6 +32,5 @@ def test_positive_parameters():
         cf.DECAY_FACTOR,
         cf.NEST_FACTOR,
         cf.ADD_ANT_EVERY,
-        cf.MAX_LEN,
     ):
         assert value > 0

@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-import imageio
+import imageio.v2 as imageio
 import numpy as np
 import pytest
 from PIL import Image
