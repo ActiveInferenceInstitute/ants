@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-import imageio
+import imageio.v2 as imageio
 import numpy as np
 import pytest
 
@@ -110,6 +110,28 @@ def test_step_forward_and_wall_block():
     env.step_forward(ant, 0)  # (-1, -1) -> would cross into the wall
     assert not ant.is_returning
     assert len(ant.traj) == 1  # blocked moves are not recorded
+
+
+def test_step_forward_from_food_marks_the_ant_returning(monkeypatch):
+    env = Env()
+    food_x, food_y = cf.FOOD_LOCATION[0] - 2, cf.FOOD_LOCATION[1] + 1
+    assert env.check_food(food_x, food_y)
+
+    def fresh_ant():
+        ant = create_ant(food_x, food_y, PREFERENCES)
+        ant.traj = [(food_x, food_y)]
+        return ant
+
+    monkeypatch.setattr(implementation.np.random, "rand", lambda: cf.NEST_FACTOR / 2)
+    returning = fresh_ant()
+    env.step_forward(returning, 4)  # stay on the food cell
+    assert returning.is_returning is True
+    assert returning.backward_step == 0
+
+    monkeypatch.setattr(implementation.np.random, "rand", lambda: cf.NEST_FACTOR + 0.5)
+    staying = fresh_ant()
+    env.step_forward(staying, 4)
+    assert staying.is_returning is False
 
 
 def test_step_backward_deposits_pheromone():
