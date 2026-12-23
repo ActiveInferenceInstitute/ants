@@ -96,8 +96,9 @@ the suite:
 | `gnn-conformance` | `gnn conformance (pinned)` | `uv sync --extra dev` once, then `uv run python scripts/gate.py gnn` |
 
 Both jobs pin `astral-sh/setup-uv` at
-`68559e99cc807c1eb7e9238fd43a15bba460eec2` (v10.3.3) with uv `0.13.7` and
-Python `3.13`, and share the repository's single `uv.lock`. The workflow does not
+`68559e99cc807c1eb7e9238fd43a15bba460eec2` (v10.3.3) with uv `0.13.7`; the
+`test` job runs the `3.12`/`3.13`/`3.14` matrix while `gnn-conformance` uses
+Python `3.13`, and both share the repository's single `uv.lock`. The workflow does not
 use the organization composite action
 `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv`; it invokes
 `astral-sh/setup-uv` directly. The earlier inline GNN fetch, venv creation,
