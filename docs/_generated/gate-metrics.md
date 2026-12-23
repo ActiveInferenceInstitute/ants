@@ -23,12 +23,12 @@ Measured: 2026-11-12T12:45:00Z · host: darwin-arm64 · Python: 3.15.2
 
 ## Latest — scripts/gate.py on this host
 
-Measured: 2026-12-23T02:38:14Z · host: darwin-arm64 · Python: 3.15.2
+Measured: 2026-12-23T04:19:43Z · host: darwin-arm64 · Python: 3.12.16
 
 | Arm | Command | Wall time (s) | Facts |
 | --- | --- | ---: | --- |
-| `lint` | `python -m ruff check .` | 0.03 | ruff=true |
-| `test-fast` | `python -m pytest -q --no-cov -m not slow` | 7.05 | tests_passed=63 |
-| `test` | `python -m pytest` | 10.76 | coverage_percent=100.00, tests_passed=64 |
-| `docs` | `python scripts/check_docs.py` | 0.04 | — |
-| `gnn` | `python -m gnn.importers check --repo .`<br>`python scripts/validate_gnn_spec.py`<br>`python -m pytest tests/test_gnn_conformance.py -q --no-cov` | 2.51 | tests_passed=7 |
+| `lint` | `python -m ruff check .`<br>`python -m ruff format --check .` | 0.07 | ruff=true |
+| `test-fast` | `python -m pytest -q --no-cov -m not slow` | 13.01 | tests_passed=63 |
+| `test` | `python -m pytest` | 16.79 | coverage_percent=100.00, tests_passed=64 |
+| `docs` | `python scripts/check_docs.py` | 0.05 | — |
+| `gnn` | `python -m gnn.importers check --repo .`<br>`python scripts/validate_gnn_spec.py`<br>`python -m pytest tests/test_gnn_conformance.py -q --no-cov` | 2.54 | tests_passed=7 |

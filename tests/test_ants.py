@@ -279,9 +279,11 @@ def test_softmax_and_normdist():
 
 def test_mdp_step_returns_valid_action():
     C = np.arange(cf.NUM_OBSERVATIONS, dtype=float).reshape(-1, 1)
-    mdp = MDP(np.zeros((cf.NUM_OBSERVATIONS, cf.NUM_STATES)),
-              np.zeros((cf.NUM_ACTIONS, cf.NUM_STATES, cf.NUM_STATES)),
-              C)
+    mdp = MDP(
+        np.zeros((cf.NUM_OBSERVATIONS, cf.NUM_STATES)),
+        np.zeros((cf.NUM_ACTIONS, cf.NUM_STATES, cf.NUM_STATES)),
+        C,
+    )
     mdp.reset(0)
     assert mdp.sQ.shape == (cf.NUM_STATES, 1)
     for _ in range(5):
@@ -326,8 +328,15 @@ def test_strict_prior_vector_shape():
 def test_main_save_false_writes_nothing(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     np.random.seed(0)
-    rt, _paths, coeff = main(num_steps=60, init_ants=3, max_ants=3, C=PREFERENCES,
-                            save=False, switch=False, name="nosave")
+    rt, _paths, coeff = main(
+        num_steps=60,
+        init_ants=3,
+        max_ants=3,
+        C=PREFERENCES,
+        save=False,
+        switch=False,
+        name="nosave",
+    )
     assert isinstance(rt, int)
     assert float(coeff) >= 0
     assert not os.path.isdir("imgs")
@@ -338,8 +347,9 @@ def test_main_save_false_writes_nothing(tmp_path, monkeypatch):
 def test_main_save_true_writes_outputs(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     np.random.seed(0)
-    main(num_steps=120, init_ants=3, max_ants=3, C=PREFERENCES,
-         save=True, switch=False, name="save")
+    main(
+        num_steps=120, init_ants=3, max_ants=3, C=PREFERENCES, save=True, switch=False, name="save"
+    )
     assert os.path.isfile("imgs/save.gif")
     assert os.path.isfile("imgs/save_locations.npy")
     assert os.path.isfile("imgs/save_round_trips.npy")
@@ -367,8 +377,7 @@ def test_main_switch_is_once_and_run_local(num_steps, switch, monkeypatch):
 
     monkeypatch.setattr(implementation, "Env", ObservedEnv)
     for _ in range(2):
-        main(num_steps=num_steps, init_ants=1, max_ants=1, C=PREFERENCES,
-             save=False, switch=switch)
+        main(num_steps=num_steps, init_ants=1, max_ants=1, C=PREFERENCES, save=False, switch=switch)
         assert tuple(cf.FOOD_LOCATION) == original
     middle = num_steps // 2
     expected = [
@@ -388,15 +397,20 @@ def test_main_switch_is_once_and_run_local(num_steps, switch, monkeypatch):
 def test_main_adds_ants_up_to_max(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     np.random.seed(0)
-    rt, _paths, _coeff = main(num_steps=60, init_ants=1, max_ants=3, C=PREFERENCES,
-                            save=False, switch=False, name="grow")
+    rt, _paths, _coeff = main(
+        num_steps=60, init_ants=1, max_ants=3, C=PREFERENCES, save=False, switch=False, name="grow"
+    )
     assert 0 <= rt <= 3
 
 
 def test_main_returns_ragged_paths_as_object_array(monkeypatch):
     expected = _returning_trip_fixture(monkeypatch)
     completed, paths, _distance = main(
-        num_steps=3, init_ants=2, max_ants=2, C=PREFERENCES, save=False,
+        num_steps=3,
+        init_ants=2,
+        max_ants=2,
+        C=PREFERENCES,
+        save=False,
     )
     assert completed == 2
     assert paths.dtype == object
@@ -418,12 +432,20 @@ def test_dis():
 @pytest.mark.parametrize("num_steps", [1, 5])
 @pytest.mark.parametrize("ant_only_gif", [False, True])
 def test_small_saved_runs_have_decodable_animation_and_histories(
-    tmp_path, monkeypatch, num_steps, ant_only_gif,
+    tmp_path,
+    monkeypatch,
+    num_steps,
+    ant_only_gif,
 ):
     monkeypatch.chdir(tmp_path)
     completed, _paths, _distance = main(
-        num_steps=num_steps, init_ants=1, max_ants=1, C=PREFERENCES,
-        save=True, name="short", ant_only_gif=ant_only_gif,
+        num_steps=num_steps,
+        init_ants=1,
+        max_ants=1,
+        C=PREFERENCES,
+        save=True,
+        name="short",
+        ant_only_gif=ant_only_gif,
     )
     frames = imageio.mimread("imgs/short.gif")
     assert frames
@@ -444,7 +466,8 @@ def test_small_saved_runs_have_decodable_animation_and_histories(
 
 
 def test_main_no_save_preserves_results_and_rng_without_output_history_work(
-    tmp_path, monkeypatch,
+    tmp_path,
+    monkeypatch,
 ):
     saved_directory = tmp_path / "saved"
     unsaved_directory = tmp_path / "unsaved"
@@ -455,8 +478,7 @@ def test_main_no_save_preserves_results_and_rng_without_output_history_work(
     with monkeypatch.context() as selected:
         selected.chdir(saved_directory)
         expected = _returning_trip_fixture(selected)
-        saved = main(num_steps=3, init_ants=2, max_ants=2, C=PREFERENCES,
-                     save=True, name="paired")
+        saved = main(num_steps=3, init_ants=2, max_ants=2, C=PREFERENCES, save=True, name="paired")
         saved_rng = np.random.get_state()
 
     def output_reached(*_args, **_kwargs):
@@ -468,8 +490,7 @@ def test_main_no_save_preserves_results_and_rng_without_output_history_work(
         if isinstance(values, list) and values:
             if isinstance(values[0], (float, np.floating)):
                 pytest.fail("save=False retained or converted the output-only round-trip history")
-            if (isinstance(values[0], list) and values[0]
-                    and isinstance(values[0][0], list)):
+            if isinstance(values[0], list) and values[0] and isinstance(values[0][0], list):
                 pytest.fail("save=False retained or converted the output-only location history")
 
     def without_output_histories(values, *args, **kwargs):
@@ -485,8 +506,13 @@ def test_main_no_save_preserves_results_and_rng_without_output_history_work(
             return
         values = getattr(method, "__self__", None)
         reject_output_history(values)
-        if (isinstance(values, list) and values and isinstance(values[0], list)
-                and values[0] and isinstance(values[0][0], tuple)):
+        if (
+            isinstance(values, list)
+            and values
+            and isinstance(values[0], list)
+            and values[0]
+            and isinstance(values[0][0], tuple)
+        ):
             observed_path_appends.append([tuple(position) for position in values[-1]])
 
     np.random.set_state(initial_state)

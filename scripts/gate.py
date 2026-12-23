@@ -75,8 +75,11 @@ def arms() -> dict[str, Arm]:
     return {
         "lint": Arm(
             "lint",
-            "ruff over the whole tree",
-            ((python, "-m", "ruff", "check", "."),),
+            "ruff check and ruff format --check over the whole tree",
+            (
+                (python, "-m", "ruff", "check", "."),
+                (python, "-m", "ruff", "format", "--check", "."),
+            ),
         ),
         "test-fast": Arm(
             "test-fast",
@@ -91,7 +94,12 @@ def arms() -> dict[str, Arm]:
         "docs": Arm(
             "docs",
             "relative-link check and generated-metrics freshness",
-            ((python, str(SCRIPTS / "check_docs.py"),),),
+            (
+                (
+                    python,
+                    str(SCRIPTS / "check_docs.py"),
+                ),
+            ),
         ),
         "gnn": Arm(
             "gnn",
@@ -364,7 +372,12 @@ def _step_summary(entries: list[dict]) -> None:
     destination = os.environ.get("GITHUB_STEP_SUMMARY")
     if not destination:
         return
-    lines = ["### gate", "", "| Arm | Result | Wall time (s) | Facts |", "| --- | --- | ---: | --- |"]
+    lines = [
+        "### gate",
+        "",
+        "| Arm | Result | Wall time (s) | Facts |",
+        "| --- | --- | ---: | --- |",
+    ]
     for entry in entries:
         facts = ", ".join(f"{key}={value}" for key, value in entry["facts"].items())
         lines.append(

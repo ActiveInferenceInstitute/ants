@@ -30,7 +30,8 @@ def preserve_random_state():
 def _artifact_hashes(directory):
     return {
         str(path.relative_to(directory)): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in directory.rglob("*") if path.is_file()
+        for path in directory.rglob("*")
+        if path.is_file()
     }
 
 
@@ -161,10 +162,14 @@ def test_replication_receipt_requires_generated_artifacts(monkeypatch, tmp_path)
 
 
 @pytest.mark.parametrize(
-    ("module_name", "preference"), [("figure_2", "gradual"), ("figure_3", "strict")],
+    ("module_name", "preference"),
+    [("figure_2", "gradual"), ("figure_3", "strict")],
 )
 def test_seeded_smoke_repetitions_preserve_separate_artifacts(
-    monkeypatch, tmp_path, module_name, preference,
+    monkeypatch,
+    tmp_path,
+    module_name,
+    preference,
 ):
     figure = _import_figure(module_name, monkeypatch, tmp_path)
     original_food = list(cf.FOOD_LOCATION)
@@ -259,7 +264,8 @@ def test_figure_invocations_generate_new_batch_identity(monkeypatch, tmp_path, m
 
 
 def test_full_replication_requires_exactly_one_complete_run_per_policy_size_and_repetition(
-    monkeypatch, tmp_path,
+    monkeypatch,
+    tmp_path,
 ):
     gradual = _import_figure("figure_2", monkeypatch, tmp_path)
     strict = _import_figure("figure_3", monkeypatch, tmp_path)

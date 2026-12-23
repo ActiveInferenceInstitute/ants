@@ -90,7 +90,8 @@ def _arm_rows(section: dict) -> list[str]:
         entry = section.get("arms", {}).get(name)
         if entry is None:
             continue
-        commands = "<br>".join(f"`{_cell(command)}`" for command in entry.get("commands", [])) or "—"
+        joined = "<br>".join(f"`{_cell(command)}`" for command in entry.get("commands", []))
+        commands = joined or "—"
         seconds = entry.get("seconds")
         timing = f"{seconds:.2f}" if isinstance(seconds, (int, float)) else "—"
         facts = ", ".join(
@@ -153,9 +154,7 @@ def write_metrics() -> int:
         "platform": ordered[-1].get("platform", "unknown"),
         "python": ordered[-1].get("python", "unknown"),
         "arms": {
-            name: receipts["arms"][name]
-            for name in ARM_ORDER
-            if name in receipts.get("arms", {})
+            name: receipts["arms"][name] for name in ARM_ORDER if name in receipts.get("arms", {})
         },
     }
     METRICS_JSON.parent.mkdir(parents=True, exist_ok=True)
@@ -167,9 +166,7 @@ def write_metrics() -> int:
         stream.write("\n")
     Path(temp).replace(METRICS_JSON)
     METRICS_MD.write_text(render(data), encoding="utf-8")
-    print(
-        f"wrote {METRICS_JSON.relative_to(REPO_ROOT)} and {METRICS_MD.relative_to(REPO_ROOT)}"
-    )
+    print(f"wrote {METRICS_JSON.relative_to(REPO_ROOT)} and {METRICS_MD.relative_to(REPO_ROOT)}")
     return 0
 
 
