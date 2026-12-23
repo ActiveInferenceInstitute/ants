@@ -65,7 +65,9 @@ def test_pin_is_read_by_the_shipped_reader() -> None:
         pin = pinned_pin()
     except GnnUnavailable as exc:
         if os.environ.get("GNN_ROOT"):
-            pytest.fail(f"GNN_ROOT selects a checkout, but the shipped reader is unavailable: {exc}")
+            pytest.fail(
+                f"GNN_ROOT selects a checkout, but the shipped reader is unavailable: {exc}"
+            )
         pytest.skip(f"pinned GNN checkout unavailable: {exc}")
     assert pin.path.name == "upstream.json"
     assert pin.schema == "gnn-importer-pin/v1"
@@ -107,7 +109,9 @@ def test_extraction_uses_schema_major_one(extracted_model: dict) -> None:
 
 @pytest.mark.parametrize("drift", ["B", "C", "p0"])
 def test_spec_conforms_to_implementation_and_rejects_factory_drift(
-    extracted_model: dict, monkeypatch, drift,
+    extracted_model: dict,
+    monkeypatch,
+    drift,
 ) -> None:
     # Establish the real extracted model is valid before changing only the
     # factory product. No copied transition constructor or synthetic extractor.

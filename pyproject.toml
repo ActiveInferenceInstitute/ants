@@ -39,6 +39,12 @@ addopts = "--cov=ants --cov=config --cov-report=term-missing --cov-fail-under=90
 target-version = "py312"
 line-length = 100
 
+[tool.ruff.lint]
+# State the lint contract explicitly so a ruff release cannot silently change
+# the gate. E4/E7/E9/F are the classic defaults; E501 and I add the
+# line-length and import-hygiene checks the gate description claims.
+select = ["E4", "E7", "E9", "E501", "F", "I"]
+
 [tool.uv]
 required-version = ">=0.13.7,<0.15"
 constraint-dependencies = ["pillow>=13.0.0"]
