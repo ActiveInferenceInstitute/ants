@@ -4,7 +4,7 @@
 job key `gnn-conformance` and reads `gnn/upstream.json`, a
 `gnn-importer-pin/v1` record pinning
 `ActiveInferenceInstitute/Generalized_Notation_Notation` at `v6.0.0`
-(`574a43ed25670d52e1e6c0a8418ab25cb2f47041`).
+(`fe5f9cc0d717e71e3855e0029843da4cc98ef3d4`).
 
 Hosted GitHub Actions is currently unavailable for the organization; the local
 gate on the exact PR head — `uv run python scripts/gate.py gnn` — is the

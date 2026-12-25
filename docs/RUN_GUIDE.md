@@ -49,7 +49,7 @@ enforced on the arm that measures it.
 - Canonical pin: [`../gnn/upstream.json`](../gnn/upstream.json), schema
   `gnn-importer-pin/v1`, pinning
   `ActiveInferenceInstitute/Generalized_Notation_Notation` at tag `v6.0.0`
-  (commit `574a43ed25670d52e1e6c0a8418ab25cb2f47041`).
+  (commit `fe5f9cc0d717e71e3855e0029843da4cc98ef3d4`).
 - The pin is read by `gnn.importers`, the reader shipped in that revision, not by a
   local copy. The arm runs `python -m gnn.importers check --repo .` from the pinned
   environment before the strict validator and the conformance tests.
