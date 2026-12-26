@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -28,10 +29,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 RECEIPTS = REPO_ROOT / ".gate-cache" / "latest.json"
 METRICS_JSON = REPO_ROOT / "docs" / "_generated" / "gate-metrics.json"
 METRICS_MD = REPO_ROOT / "docs" / "_generated" / "gate-metrics.md"
+CONFIG_SOURCE = REPO_ROOT / "config.py"
+MODEL_REFERENCE = REPO_ROOT / "docs" / "reference" / "model.md"
 ARM_ORDER = ("lint", "test-fast", "test", "docs", "gnn")
 
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
+PARAMETER_ROW = re.compile(r"^\|\s*`([A-Z][A-Z0-9_]*)`\s*\|\s*`([^`]*)`\s*\|", re.MULTILINE)
+ABSOLUTE_PATH = re.compile(r"(?:^|\s)(?:/[^\s'\"]+|[A-Za-z]:\\[^\s'\"]+)")
 
 
 def tracked_markdown() -> list[Path]:
@@ -81,6 +86,40 @@ def broken_links() -> list[str]:
 
 def _cell(value: str) -> str:
     return value.replace("|", "\\|")
+
+
+def model_parameter_problems() -> list[str]:
+    """Check the model reference's parameter table against ``config.py``."""
+    values = runpy.run_path(str(CONFIG_SOURCE))
+    problems: list[str] = []
+    try:
+        reference = MODEL_REFERENCE.relative_to(REPO_ROOT)
+    except ValueError:
+        reference = MODEL_REFERENCE
+    text = MODEL_REFERENCE.read_text(encoding="utf-8")
+    for match in PARAMETER_ROW.finditer(text):
+        name, documented = match.group(1), match.group(2).strip()
+        if name not in values:
+            problems.append(f"{reference} documents unknown config parameter {name}")
+        elif str(values[name]) != documented:
+            problems.append(
+                f"{reference} documents {name} as {documented}, "
+                f"but config.py defines {values[name]}"
+            )
+    return problems
+
+
+def _absolute_command_paths(data: dict) -> list[str]:
+    problems: list[str] = []
+    for section_name in ("baseline", "latest"):
+        arms = data.get(section_name, {}).get("arms", {})
+        for arm, entry in arms.items():
+            for command in entry.get("commands", []):
+                if ABSOLUTE_PATH.search(command):
+                    problems.append(
+                        f"{section_name}.{arm} records an absolute host path: {command}"
+                    )
+    return problems
 
 
 def _arm_rows(section: dict) -> list[str]:
@@ -179,15 +218,17 @@ def check_metrics() -> list[str]:
         return [f"{METRICS_JSON.relative_to(REPO_ROOT)} is unreadable: {exc}"]
     expected = render(data)
     actual = METRICS_MD.read_text(encoding="utf-8") if METRICS_MD.is_file() else ""
+    problems: list[str] = []
     if actual != expected:
-        return [
+        problems.append(
             (
                 f"{METRICS_MD.relative_to(REPO_ROOT)} does not match the render of "
                 f"{METRICS_JSON.relative_to(REPO_ROOT)}; run "
                 "`uv run python scripts/gate.py metrics`"
             )
-        ]
-    return []
+        )
+    problems.extend(_absolute_command_paths(data))
+    return problems
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -199,6 +240,7 @@ def main(argv: list[str] | None = None) -> int:
         return write_metrics()
 
     problems = [f"broken relative link: {item}" for item in broken_links()]
+    problems += [f"model reference drift: {item}" for item in model_parameter_problems()]
     problems += check_metrics()
     for problem in problems:
         print(f"FAIL: {problem}", file=sys.stderr)

@@ -58,6 +58,5 @@ Each script uses `save=True` and writes generated artifacts below `imgs/`. The r
 | `ADD_ANT_EVERY` | `50` | Steps between additions in `main()` |
 | `DECAY_FACTOR` | `0.01` | Per-cell probability of one-level decay |
 | `NEST_FACTOR` | `0.1` | Probability of switching to return mode after food contact |
-| `MAX_LEN` | `500` | Defined trajectory limit (not currently enforced) |
 
 The implementation is stochastic and does not set a random seed. Individual runs therefore need not produce identical outputs.

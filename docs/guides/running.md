@@ -17,9 +17,15 @@ The runtime dependencies (numpy, matplotlib, imageio, Pillow) are declared in `p
 
 ```sh
 .venv/bin/python figure_1.py
-.venv/bin/python figure_2.py
-.venv/bin/python figure_3.py
+.venv/bin/python figure_2.py --batch-id paired-1 --seed 11
+.venv/bin/python figure_3.py --batch-id paired-1 --seed 11
 ```
+
+`figure_2.py` and `figure_3.py` run the gradual and strict policy variants of the
+same repeated experiment. Pass the same `--batch-id` and `--seed` to both so the
+pairing check can match their repetitions; an invocation without `--batch-id`
+generates a fresh batch identity, so two independently defaulted runs cannot be
+paired.
 
 The scripts create `imgs/` automatically. The default settings use 2,000 simulation steps and can take substantially longer than a smoke test, especially for the repeated experiments in `figure_2.py` and `figure_3.py`.
 
@@ -40,10 +46,12 @@ overwriting even a partial run. `imgs/<condition>_<batch>.jsonl` receives a reco
 only after that run succeeds, including its settings, preference values, results,
 and artifact prefix. Failed runs retain any partial artifacts without a success record.
 
-Run `python figure_2.py --check-replication BATCH` with the project environment to
-check an existing batch from both policy variants without rerunning simulations.
-A run with a missing or unreadable GIF or scheduled PNG snapshot is incomplete,
-even if its JSONL record exists. This check does not establish scientific replication.
+Run `.venv/bin/python figure_2.py --check-replication paired-1` with the project
+environment to check both policy variants of a paired batch without rerunning
+simulations. The check requires both variants to carry the same batch ID and base
+seed. A run with a missing or unreadable GIF or scheduled PNG snapshot is
+incomplete, even if its JSONL record exists. This check does not establish
+scientific replication.
 
 ## Small API smoke test
 

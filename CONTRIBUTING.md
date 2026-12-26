@@ -27,7 +27,7 @@ This repository contains research code accompanying the Active Inferants paper. 
 3. For simulation changes, add or extend tests in `tests/` (the suite is fast and deterministic — no full 2,000-step experiments required for coverage).
 4. Do not commit generated `imgs/` output or coverage artifacts.
 
-Continuous integration (`.github/workflows/ci.yml`) is defined to run the same `scripts/gate.py` arms on every push to `main` and on pull requests, using the locked dependencies in `uv.lock`. Hosted GitHub Actions is currently unavailable for the organization, so the local gate on the exact PR head — `uv run python scripts/gate.py all` — is the evidence. When you change dependencies, regenerate the lockfile with `uv lock`.
+Continuous integration (`.github/workflows/ci.yml`) defines the same `scripts/gate.py` arms with the locked dependencies in `uv.lock`, but the workflow is disabled for the organization and produces no run on push to `main` or on pull requests. Hosted GitHub Actions is currently unavailable, so the local gate on the exact PR head — `uv run python scripts/gate.py all` — is the evidence. When you change dependencies, regenerate the lockfile with `uv lock`.
 
 ## Scope
 

@@ -25,6 +25,7 @@ Exit codes: 0 every requested arm passed, 1 an arm failed or was interrupted.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -38,10 +39,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = REPO_ROOT / "scripts"
 CACHE = REPO_ROOT / ".gate-cache"
 RECEIPTS = CACHE / "latest.json"
 GNN_PIN = REPO_ROOT / "gnn" / "upstream.json"
+GNN_REQUIREMENTS = REPO_ROOT / "gnn" / "runtime-requirements.txt"
 PINNED_SOURCE = CACHE / "gnn-src"
 METRICS_JSON = REPO_ROOT / "docs" / "_generated" / "gate-metrics.json"
 
@@ -97,7 +98,7 @@ def arms() -> dict[str, Arm]:
             (
                 (
                     python,
-                    str(SCRIPTS / "check_docs.py"),
+                    "scripts/check_docs.py",
                 ),
             ),
         ),
@@ -106,7 +107,7 @@ def arms() -> dict[str, Arm]:
             "pinned-upstream GNN conformance: shipped importer reader, strict validator, "
             "conformance tests",
             (
-                (python, str(SCRIPTS / "validate_gnn_spec.py")),
+                (python, "scripts/validate_gnn_spec.py"),
                 (python, "-m", "pytest", "tests/test_gnn_conformance.py", "-q", "--no-cov"),
             ),
             needs_gnn=True,
@@ -231,15 +232,114 @@ def _fetch_pinned(pin: dict[str, str]) -> Path:
     return root
 
 
+def _runtime_matches(interpreter: Path, requirements: bytes) -> bool:
+    """Check that the interpreter can import the exact runtime without invoking uv."""
+    pins = [
+        line
+        for raw in requirements.decode("utf-8").splitlines()
+        if (line := raw.strip()) and not line.startswith("#")
+    ]
+    if not pins or any(not re.fullmatch(r"[\w.-]+==[\w.!+-]+", pin) for pin in pins):
+        return False
+    probe = (
+        "import sys\n"
+        "from importlib import import_module\n"
+        "from importlib.metadata import version\n"
+        "for pin in sys.argv[1:]:\n"
+        "    name, expected = pin.split('==', 1)\n"
+        "    if version(name) != expected:\n"
+        "        sys.exit(1)\n"
+        "    import_module(name.replace('-', '_'))\n"
+    )
+    try:
+        result = subprocess.run(
+            [str(interpreter), "-I", "-c", probe, *pins],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    except OSError:
+        return False
+    return result.returncode == 0
+
+
 def _gnn_venv(root: Path) -> Path:
-    """Return the pinned-extractor interpreter, provisioning it once."""
+    """Reuse or recover an exact pinned runtime before provisioning with uv."""
 
     venv = CACHE / "gnn-venv"
     interpreter = venv / "bin" / "python"
-    if interpreter.is_file():
+    stamp_name = "runtime-requirements.sha256"
+    requirements = GNN_REQUIREMENTS.read_bytes()
+    verified_stamp = f"{hashlib.sha256(requirements).hexdigest()}\n# imports verified\n"
+
+    # An interrupted swap can leave the active path absent, with the replacement
+    # and previous runtime still in their gate staging and backup directories.
+    candidates = (venv,) if venv.exists() else CACHE.glob(f"{venv.name}-*/{venv.name}")
+    for candidate in candidates:
+        if candidate != venv and (candidate.is_symlink() or candidate.parent.is_symlink()):
+            continue
+        candidate_python = candidate / "bin" / "python"
+        # A stamp records a past check; the installed packages may have changed.
+        if not candidate_python.is_file() or not _runtime_matches(candidate_python, requirements):
+            continue
+        stamp = candidate / stamp_name
+        try:
+            recorded = stamp.read_text(encoding="utf-8")
+        except OSError:
+            recorded = ""
+        if recorded != verified_stamp:
+            stamp.write_text(verified_stamp, encoding="utf-8")
+        if candidate != venv:
+            candidate.rename(venv)
         return interpreter
-    _must(["uv", "venv", "--python", sys.executable, "--no-project", str(venv)])
-    _must(["uv", "pip", "install", "--python", str(interpreter), "numpy", "defusedxml"])
+
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=CACHE, prefix="gnn-venv-") as staging:
+        replacement = Path(staging) / venv.name
+        _must(
+            [
+                "uv",
+                "venv",
+                "--python",
+                sys.executable,
+                "--no-project",
+                "--relocatable",
+                str(replacement),
+            ]
+        )
+        _must(
+            [
+                "uv",
+                "pip",
+                "install",
+                "--python",
+                str(replacement / "bin" / "python"),
+                "--no-deps",
+                "-r",
+                str(GNN_REQUIREMENTS),
+            ]
+        )
+        if not _runtime_matches(replacement / "bin" / "python", requirements):
+            raise SystemExit("provisioned GNN runtime failed the pinned version and import check")
+        (replacement / stamp_name).write_text(verified_stamp, encoding="utf-8")
+
+        if not venv.exists():
+            replacement.rename(venv)
+            return interpreter
+
+        # Preserve the previous runtime outside staging, even after a successful swap.
+        backup = Path(tempfile.mkdtemp(dir=CACHE, prefix="gnn-venv-backup-"))
+        previous = backup / venv.name
+        try:
+            venv.rename(previous)
+            replacement.rename(venv)
+        except BaseException:
+            if previous.exists() and not venv.exists():
+                previous.rename(venv)
+            if not previous.exists():
+                backup.rmdir()
+            raise
     return interpreter
 
 
@@ -331,6 +431,24 @@ def _merge_receipt(name: str, entry: dict) -> None:
         raise
 
 
+def _recorded_command(command: tuple[str, ...], interpreters: tuple[str, ...]) -> str:
+    """Render a command for the receipt without host-specific interpreters or roots."""
+    rendered: list[str] = []
+    for index, part in enumerate(command):
+        text = str(part)
+        if index == 0 or text in interpreters:
+            rendered.append("python")
+            continue
+        path = Path(text)
+        if path.is_absolute():
+            try:
+                text = path.resolve().relative_to(REPO_ROOT).as_posix()
+            except ValueError:
+                pass
+        rendered.append(text)
+    return " ".join(rendered)
+
+
 def run_arm(arm: Arm) -> dict:
     env = provision_gnn() if arm.needs_gnn else dict(os.environ)
     pinned_python = env.get("GNN_PYTHON") or sys.executable
@@ -347,15 +465,10 @@ def run_arm(arm: Arm) -> dict:
         if status != 0:
             break
     elapsed = round(time.perf_counter() - started, 2)
+    interpreters = (pinned_python, sys.executable)
     entry = {
         "arm": arm.name,
-        "commands": [
-            " ".join(command)
-            .replace(pinned_python, "python")
-            .replace(sys.executable, "python")
-            .replace(str(REPO_ROOT) + os.sep, "")
-            for command in commands
-        ],
+        "commands": [_recorded_command(command, interpreters) for command in commands],
         "exit_code": status,
         "seconds": elapsed,
         "facts": _facts(output),
@@ -429,7 +542,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in dict.fromkeys(requested):
         if name == "metrics":
             status, _ = _run_streaming(
-                (sys.executable, str(SCRIPTS / "check_docs.py"), "--write-metrics"),
+                (sys.executable, "scripts/check_docs.py", "--write-metrics"),
                 dict(os.environ),
             )
             if status != 0:

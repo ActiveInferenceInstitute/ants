@@ -217,7 +217,9 @@ E=(0.125000, 0.125000, 0.125000, 0.125000, 2.576442e-10, 0.125000, 0.125000, 0.1
 # Policy inference (one-step expected free energy, SCALE = 10):
 #   Q(o | a) = normalize(A @ B[a] @ s_t)
 #   G(a) = KL(Q(o | a) || C) / SCALE
-#   Q(pi) = softmax(-G + ln E - 20 * [a = previous action])
+#   Q(pi) = softmax(-G + ln E - 20 * [a = OPPOSITE_ACTIONS[u_{t-1}]])
+#   where OPPOSITE_ACTIONS[u] reverses action u; E already includes the -20
+#   log-prior against staying in place (action 4).
 # Action selection: u_t ~ Categorical(Q(pi))
 
 ## Time

@@ -1,8 +1,10 @@
 # Gate and CI run guide
 
-One entry point, separately runnable arms, one command per arm. CI runs the
-same `scripts/gate.py` arms described here; there is no second copy of a command
-in `.github/workflows/ci.yml`.
+One entry point, separately runnable arms, one command per arm. The CI workflow
+defines the same `scripts/gate.py` arms described here; there is no second copy
+of a command in `.github/workflows/ci.yml`. The hosted workflow is currently
+disabled and produces no run on push or pull requests, so the local arms are
+the executable evidence.
 
 ```sh
 uv sync --extra dev                        # once per checkout
@@ -21,7 +23,7 @@ uv run python scripts/gate.py all          # every arm, stopping at the first fa
 | `lint` | `python -m ruff check .`<br>`python -m ruff format --check .` | Style and import hygiene across the tree. |
 | `test-fast` | `python -m pytest -q --no-cov -m "not slow"` | The suite minus the `slow`-marked full simulation; coverage instrumentation is off, so the 90% floor does not apply. |
 | `test` | `python -m pytest` | Full suite with the `--cov-fail-under=90` floor from `pyproject.toml`. |
-| `docs` | `python scripts/check_docs.py` | Every relative link in tracked Markdown resolves, and the generated metrics page matches its JSON source. |
+| `docs` | `python scripts/check_docs.py` | Every relative link in tracked Markdown resolves, the model reference parameter table matches `config.py`, and the generated metrics page matches its JSON source without absolute host paths. |
 | `gnn` | `python -m gnn.importers check --repo .` then `python scripts/validate_gnn_spec.py` then `python -m pytest tests/test_gnn_conformance.py -q --no-cov` | The pin and the specification conform to the reader and parser shipped in the pinned upstream, and the extracted model conforms to `ants.py`/`config.py`. |
 
 There is no `types` arm: this repository has no type checker configured
@@ -62,8 +64,10 @@ enforced on the arm that measures it.
   carries the pinned tag and commit; otherwise a sibling
   `../Generalized_Notation_Notation` checkout is used when it carries them. If
   neither exists, the arm fetches the pinned commit into `.gate-cache/gnn` and
-  provisions `.gate-cache/gnn-venv` with `numpy` and `defusedxml` — the same
-  provisioning CI relies on, defined once in `scripts/gate.py`. `src/gnn` at the
+  provisions `.gate-cache/gnn-venv` from the exact pins in
+  `gnn/runtime-requirements.txt` (`numpy==2.5.4`, matching `uv.lock`, and
+  `defusedxml==0.7.1`) with `--no-deps` — the same provisioning the CI job
+  defines, defined once in `scripts/gate.py`. `src/gnn` at the
   pinned commit is extracted into `.gate-cache/gnn-src` and exported on
   `PYTHONPATH`, so the reader check and the extractor both run the pinned
   revision rather than a checkout's working tree.
@@ -106,7 +110,7 @@ version-reporting step and per-job Python-version split are gone: provisioning
 lives in the `gnn` arm and `scripts/gate.py` appends the arm table to
 `$GITHUB_STEP_SUMMARY`.
 
-Hosted GitHub Actions is currently unavailable for the organization (the `CI`
-workflow is disabled), so the local arms are the only executable gate. The local
-gate on the exact PR head — `uv run python scripts/gate.py all` — is the evidence
-recorded in pull requests.
+Hosted GitHub Actions is currently unavailable for the organization and the `CI`
+workflow is disabled: no run is produced on push or pull requests, so the local
+arms are the only executable gate. The local gate on the exact PR head —
+`uv run python scripts/gate.py all` — is the evidence recorded in pull requests.
