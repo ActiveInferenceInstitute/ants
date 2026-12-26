@@ -265,24 +265,34 @@ def _runtime_matches(interpreter: Path, requirements: bytes) -> bool:
 
 
 def _gnn_venv(root: Path) -> Path:
-    """Return the pinned interpreter, reusing an exact runtime if already installed."""
+    """Reuse or recover an exact pinned runtime before provisioning with uv."""
 
     venv = CACHE / "gnn-venv"
     interpreter = venv / "bin" / "python"
-    stamp = venv / "runtime-requirements.sha256"
+    stamp_name = "runtime-requirements.sha256"
     requirements = GNN_REQUIREMENTS.read_bytes()
-    # Digest-only stamps predate the import probe and must be revalidated.
     verified_stamp = f"{hashlib.sha256(requirements).hexdigest()}\n# imports verified\n"
-    try:
-        recorded = stamp.read_text(encoding="utf-8")
-    except OSError:
-        recorded = ""
-    if interpreter.is_file():
-        if recorded == verified_stamp:
-            return interpreter
-        if _runtime_matches(interpreter, requirements):
+
+    # An interrupted swap can leave the active path absent, with the replacement
+    # and previous runtime still in their gate staging and backup directories.
+    candidates = (venv,) if venv.exists() else CACHE.glob(f"{venv.name}-*/{venv.name}")
+    for candidate in candidates:
+        if candidate != venv and (candidate.is_symlink() or candidate.parent.is_symlink()):
+            continue
+        candidate_python = candidate / "bin" / "python"
+        # A stamp records a past check; the installed packages may have changed.
+        if not candidate_python.is_file() or not _runtime_matches(candidate_python, requirements):
+            continue
+        stamp = candidate / stamp_name
+        try:
+            recorded = stamp.read_text(encoding="utf-8")
+        except OSError:
+            recorded = ""
+        if recorded != verified_stamp:
             stamp.write_text(verified_stamp, encoding="utf-8")
-            return interpreter
+        if candidate != venv:
+            candidate.rename(venv)
+        return interpreter
 
     CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=CACHE, prefix="gnn-venv-") as staging:
@@ -312,13 +322,13 @@ def _gnn_venv(root: Path) -> Path:
         )
         if not _runtime_matches(replacement / "bin" / "python", requirements):
             raise SystemExit("provisioned GNN runtime failed the pinned version and import check")
-        (replacement / stamp.name).write_text(verified_stamp, encoding="utf-8")
+        (replacement / stamp_name).write_text(verified_stamp, encoding="utf-8")
 
         if not venv.exists():
             replacement.rename(venv)
             return interpreter
 
-        # Keep the backup outside staging so failed rollback cannot delete it.
+        # Preserve the previous runtime outside staging, even after a successful swap.
         backup = Path(tempfile.mkdtemp(dir=CACHE, prefix="gnn-venv-backup-"))
         previous = backup / venv.name
         try:
@@ -330,7 +340,6 @@ def _gnn_venv(root: Path) -> Path:
             if not previous.exists():
                 backup.rmdir()
             raise
-        shutil.rmtree(backup)
     return interpreter
 
 

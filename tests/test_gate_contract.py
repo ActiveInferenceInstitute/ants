@@ -101,8 +101,8 @@ def test_gnn_venv_adopts_exact_unstamped_runtime_without_uv(monkeypatch, tmp_pat
     assert (runtime / "runtime-requirements.sha256").is_file()
 
 
-@pytest.mark.parametrize("legacy_stamp", [False, True])
-def test_gnn_venv_does_not_adopt_metadata_only_runtime(monkeypatch, tmp_path, legacy_stamp):
+@pytest.mark.parametrize("stamp_kind", ["none", "legacy", "verified"])
+def test_gnn_venv_does_not_adopt_metadata_only_runtime(monkeypatch, tmp_path, stamp_kind):
     gate = _load_script("gate")
     requirements = tmp_path / "runtime-requirements.txt"
     requirements.write_bytes(gate.GNN_REQUIREMENTS.read_bytes())
@@ -113,9 +113,11 @@ def test_gnn_venv_does_not_adopt_metadata_only_runtime(monkeypatch, tmp_path, le
         metadata.parent.mkdir()
         metadata.write_text(f"Name: {name}\nVersion: {expected}\n", encoding="utf-8")
     stamp = runtime / "runtime-requirements.sha256"
-    legacy = f"{hashlib.sha256(requirements.read_bytes()).hexdigest()}\n"
-    if legacy_stamp:
-        stamp.write_text(legacy, encoding="utf-8")
+    recorded = f"{hashlib.sha256(requirements.read_bytes()).hexdigest()}\n"
+    if stamp_kind == "verified":
+        recorded += "# imports verified\n"
+    if stamp_kind != "none":
+        stamp.write_text(recorded, encoding="utf-8")
     monkeypatch.setattr(gate, "CACHE", tmp_path)
     monkeypatch.setattr(gate, "GNN_REQUIREMENTS", requirements)
     monkeypatch.setenv("PATH", str(tmp_path))
@@ -123,10 +125,30 @@ def test_gnn_venv_does_not_adopt_metadata_only_runtime(monkeypatch, tmp_path, le
     with pytest.raises(FileNotFoundError, match="uv"):
         gate._gnn_venv(tmp_path)
     assert (runtime / "bin" / "python").is_file()
-    if legacy_stamp:
-        assert stamp.read_text(encoding="utf-8") == legacy
-    else:
+    if stamp_kind == "none":
         assert not stamp.exists()
+    else:
+        assert stamp.read_text(encoding="utf-8") == recorded
+
+
+@pytest.mark.parametrize("survivor", ["gnn-venv-staged", "gnn-venv-backup-previous"])
+def test_gnn_venv_recovers_interrupted_swap_without_uv(monkeypatch, tmp_path, survivor):
+    gate = _load_script("gate")
+    requirements = tmp_path / "runtime-requirements.txt"
+    requirements.write_text(f"packaging=={version('packaging')}\n", encoding="utf-8")
+    runtime = tmp_path / "gnn-venv"
+    _create_runtime(runtime, "packaging")
+    monkeypatch.setattr(gate, "CACHE", tmp_path)
+    monkeypatch.setattr(gate, "GNN_REQUIREMENTS", requirements)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    interpreter = gate._gnn_venv(tmp_path)
+
+    orphan = tmp_path / survivor / runtime.name
+    orphan.parent.mkdir()
+    runtime.rename(orphan)
+
+    assert gate._gnn_venv(tmp_path) == interpreter
+    assert interpreter.is_file()
 
 
 def test_gnn_venv_reprovisions_when_pinned_requirements_change(monkeypatch, tmp_path):
@@ -189,6 +211,8 @@ def test_gnn_venv_reprovisions_when_pinned_requirements_change(monkeypatch, tmp_
 
     assert gate._gnn_venv(tmp_path) == interpreter
     assert stamp.read_text(encoding="utf-8") != old_stamp
+    backups = gate.CACHE.glob(f"gnn-venv-backup-*/{runtime.name}/{stamp.name}")
+    assert any(backup.read_text(encoding="utf-8") == old_stamp for backup in backups)
     assert len(commands) == 10
     assert commands[-2][:3] == ["uv", "venv", "--python"]
     assert commands[-1][-2:] == ["-r", str(requirements)]
