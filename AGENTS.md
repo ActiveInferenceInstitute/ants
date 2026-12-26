@@ -18,7 +18,7 @@ Guidance for agents working in this repository: companion code for Friedman et a
 - `scripts/validate_gnn_spec.py` — the strict local GNN gate (one step of the `gnn` arm).
 - `scripts/gate.py` — the single gate entry point: `fast` (default), `all`, `lint`,
   `test-fast`, `test`, `docs`, `gnn`, `metrics`.
-- `scripts/check_docs.py` — relative-link check plus the generated gate-metrics page.
+- `scripts/check_docs.py` — relative-link check, model-reference/config parameter check, and the generated gate-metrics page plus host-path privacy check.
 - `tests/` — pytest suite with a 90% coverage floor.
 
 ## Contract
@@ -45,14 +45,13 @@ uv run python scripts/gate.py gnn    # GNN arm alone; provisions the pin if need
 CI calls the same arms. The arm table and measured timings are in
 `docs/RUN_GUIDE.md` and generated into `docs/_generated/gate-metrics.md`.
 
-CI runs `python -m gnn.importers check --repo .` from the pinned environment, the
-strict validator, and `tests/test_gnn_conformance.py` in the
-`gnn conformance (pinned)` job (key `gnn-conformance`), which fetches the pinned
-revision from the public upstream repository and provisions its interpreter, so
-the pin is re-checked on every push and pull request. Hosted GitHub Actions is
-currently unavailable for the organization; run the local gate on the exact PR
-head — `uv run python scripts/gate.py all` — and record its output as the
-evidence.
+The CI workflow defines a `gnn conformance (pinned)` job (key `gnn-conformance`)
+that runs `python -m gnn.importers check --repo .` from the pinned environment,
+the strict validator, and `tests/test_gnn_conformance.py`, fetching the pinned
+revision and provisioning its interpreter. Hosted GitHub Actions is currently
+unavailable for the organization and the workflow is disabled, so no run is
+produced on push or pull requests; run the local gate on the exact PR head —
+`uv run python scripts/gate.py all` — and record its output as the evidence.
 
 ## Editing the model
 

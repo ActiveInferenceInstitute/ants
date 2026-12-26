@@ -1,0 +1,6 @@
+# Pinned runtime for the GNN conformance parser interpreter.
+# numpy matches the locked project resolution in uv.lock; defusedxml is the
+# pinned upstream parser's XML dependency. Keep both versions exact so the
+# provisioned interpreter cannot drift between runs.
+numpy==2.5.4
+defusedxml==0.7.1

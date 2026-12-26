@@ -389,4 +389,18 @@ def check_conformance(model: dict) -> list[str]:
     )
     passed.append("E encodes the -20 stay-avoidance habit prior")
 
+    equations_section = model.get("equations")
+    policy = [
+        "".join(line.split())
+        for line in (equations_section or "").splitlines()
+        if line.lstrip("# \t").startswith("Q(pi)")
+    ]
+    require(
+        len(policy) == 1
+        and "-20*[a=OPPOSITE_ACTIONS[u_{t-1}]]" in policy[0]
+        and "[a=previousaction]" not in policy[0],
+        "Equations must penalize OPPOSITE_ACTIONS[previous action], not the previous action",
+    )
+    passed.append("Equations penalize the opposite of the previous action")
+
     return passed

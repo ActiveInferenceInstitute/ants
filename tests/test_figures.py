@@ -358,3 +358,26 @@ def test_full_replication_requires_exactly_one_complete_run_per_policy_size_and_
         gradual.require_full_replication(batch)
     history.write_bytes(original)
     assert gradual.require_full_replication(batch) == 4
+
+
+def test_cli_shared_batch_id_and_seed_pair_policy_variants(monkeypatch, tmp_path):
+    gradual = _import_figure("figure_2", monkeypatch, tmp_path)
+    strict = _import_figure("figure_3", monkeypatch, tmp_path)
+    monkeypatch.setattr(gradual, "COLONY_SIZES", (1,))
+    monkeypatch.setattr(gradual, "NUM_AVERAGE", 1)
+    monkeypatch.setattr(gradual, "NUM_STEPS", 1)
+    batch = "documented-pair"
+    for figure in (gradual, strict):
+        monkeypatch.setattr(sys, "argv", [figure.__file__, "--batch-id", batch, "--seed", "11"])
+        gradual.run_comparison_cli(figure.run)
+
+    gradual_record = json.loads(
+        Path(f"imgs/compare_1_{batch}.jsonl").read_text(encoding="utf-8").splitlines()[0]
+    )
+    strict_record = json.loads(
+        Path(f"imgs/compare_strict_1_{batch}.jsonl").read_text(encoding="utf-8").splitlines()[0]
+    )
+    assert gradual_record["batch_id"] == strict_record["batch_id"] == batch
+    assert gradual_record["repetition"] == strict_record["repetition"] == 1
+    assert gradual_record["seed"] == strict_record["seed"] == 11
+    assert gradual.require_full_replication(batch) == 1

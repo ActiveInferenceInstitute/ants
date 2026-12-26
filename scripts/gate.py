@@ -25,6 +25,7 @@ Exit codes: 0 every requested arm passed, 1 an arm failed or was interrupted.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -38,10 +39,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = REPO_ROOT / "scripts"
 CACHE = REPO_ROOT / ".gate-cache"
 RECEIPTS = CACHE / "latest.json"
 GNN_PIN = REPO_ROOT / "gnn" / "upstream.json"
+GNN_REQUIREMENTS = REPO_ROOT / "gnn" / "runtime-requirements.txt"
 PINNED_SOURCE = CACHE / "gnn-src"
 METRICS_JSON = REPO_ROOT / "docs" / "_generated" / "gate-metrics.json"
 
@@ -97,7 +98,7 @@ def arms() -> dict[str, Arm]:
             (
                 (
                     python,
-                    str(SCRIPTS / "check_docs.py"),
+                    "scripts/check_docs.py",
                 ),
             ),
         ),
@@ -106,7 +107,7 @@ def arms() -> dict[str, Arm]:
             "pinned-upstream GNN conformance: shipped importer reader, strict validator, "
             "conformance tests",
             (
-                (python, str(SCRIPTS / "validate_gnn_spec.py")),
+                (python, "scripts/validate_gnn_spec.py"),
                 (python, "-m", "pytest", "tests/test_gnn_conformance.py", "-q", "--no-cov"),
             ),
             needs_gnn=True,
@@ -232,14 +233,42 @@ def _fetch_pinned(pin: dict[str, str]) -> Path:
 
 
 def _gnn_venv(root: Path) -> Path:
-    """Return the pinned-extractor interpreter, provisioning it once."""
+    """Return the pinned-extractor interpreter, provisioning it once.
+
+    The runtime dependencies are exact pins from ``gnn/runtime-requirements.txt``
+    rather than unpinned names, so provisioning is repeatable and a change to
+    the runtime needs a matching change to the reviewed requirement file. The
+    requirements digest is recorded beside the interpreter and any mismatch
+    reprovisions the environment instead of reusing stale packages.
+    """
 
     venv = CACHE / "gnn-venv"
     interpreter = venv / "bin" / "python"
-    if interpreter.is_file():
+    stamp = venv / "runtime-requirements.sha256"
+    digest = hashlib.sha256(GNN_REQUIREMENTS.read_bytes()).hexdigest()
+    try:
+        recorded = stamp.read_text(encoding="utf-8").strip()
+    except OSError:
+        recorded = ""
+    if interpreter.is_file() and recorded == digest:
         return interpreter
+    if venv.exists():
+        shutil.rmtree(venv)
     _must(["uv", "venv", "--python", sys.executable, "--no-project", str(venv)])
-    _must(["uv", "pip", "install", "--python", str(interpreter), "numpy", "defusedxml"])
+    _must(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--python",
+            str(interpreter),
+            "--no-deps",
+            "-r",
+            str(GNN_REQUIREMENTS),
+        ]
+    )
+    stamp.parent.mkdir(parents=True, exist_ok=True)
+    stamp.write_text(f"{digest}\n", encoding="utf-8")
     return interpreter
 
 
@@ -331,6 +360,24 @@ def _merge_receipt(name: str, entry: dict) -> None:
         raise
 
 
+def _recorded_command(command: tuple[str, ...], interpreters: tuple[str, ...]) -> str:
+    """Render a command for the receipt without host-specific interpreters or roots."""
+    rendered: list[str] = []
+    for index, part in enumerate(command):
+        text = str(part)
+        if index == 0 or text in interpreters:
+            rendered.append("python")
+            continue
+        path = Path(text)
+        if path.is_absolute():
+            try:
+                text = path.resolve().relative_to(REPO_ROOT).as_posix()
+            except ValueError:
+                pass
+        rendered.append(text)
+    return " ".join(rendered)
+
+
 def run_arm(arm: Arm) -> dict:
     env = provision_gnn() if arm.needs_gnn else dict(os.environ)
     pinned_python = env.get("GNN_PYTHON") or sys.executable
@@ -347,15 +394,10 @@ def run_arm(arm: Arm) -> dict:
         if status != 0:
             break
     elapsed = round(time.perf_counter() - started, 2)
+    interpreters = (pinned_python, sys.executable)
     entry = {
         "arm": arm.name,
-        "commands": [
-            " ".join(command)
-            .replace(pinned_python, "python")
-            .replace(sys.executable, "python")
-            .replace(str(REPO_ROOT) + os.sep, "")
-            for command in commands
-        ],
+        "commands": [_recorded_command(command, interpreters) for command in commands],
         "exit_code": status,
         "seconds": elapsed,
         "facts": _facts(output),
@@ -429,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in dict.fromkeys(requested):
         if name == "metrics":
             status, _ = _run_streaming(
-                (sys.executable, str(SCRIPTS / "check_docs.py"), "--write-metrics"),
+                (sys.executable, "scripts/check_docs.py", "--write-metrics"),
                 dict(os.environ),
             )
             if status != 0:

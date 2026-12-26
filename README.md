@@ -1,6 +1,6 @@
 # Active Inferants
 
-[![CI](https://github.com/ActiveInferenceInstitute/ants/actions/workflows/ci.yml/badge.svg)](https://github.com/ActiveInferenceInstitute/ants/actions/workflows/ci.yml)
+[CI workflow (currently disabled)](https://github.com/ActiveInferenceInstitute/ants/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Code for the computational model in [Active Inferants: An Active Inference Framework for Ant Colony Behavior](https://doi.org/10.3389/fnbeh.2021.647732) by Daniel Ari Friedman, Alec Tschantz, Maxwell J. D. Ramstead, Karl Friston, and Axel Constant.
@@ -49,7 +49,7 @@ against the pinned parser. The arm table, measured timings, and the CI job
 mapping are in [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md) and
 [`docs/_generated/gate-metrics.md`](docs/_generated/gate-metrics.md).
 
-Continuous integration is defined in `.github/workflows/ci.yml` and runs the same gate arms on every push and pull request. Hosted GitHub Actions is currently unavailable for the organization, so the local gate on the exact PR head — `uv run python scripts/gate.py all` — is the evidence.
+Continuous integration is defined in `.github/workflows/ci.yml` and calls the same gate arms, but the workflow is disabled for the organization: no run is produced on push or pull requests. Hosted GitHub Actions is currently unavailable, so the local gate on the exact PR head — `uv run python scripts/gate.py all` — is the evidence.
 
 ## Model specification (GNN)
 

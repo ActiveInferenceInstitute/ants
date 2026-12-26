@@ -28,7 +28,8 @@ of every long-lived document in the repository.
 per-arm wall times: the pre-gate baseline and the latest `scripts/gate.py` run.
 Do not hand-edit them. Refresh with
 `uv run python scripts/gate.py metrics`; the `docs` gate arm fails when the page
-and the JSON diverge, so stale or typed-in numbers cannot land.
+and the JSON diverge or a recorded command carries an absolute host path, so
+stale, typed-in, or host-specific numbers cannot land.
 
 ## Repository-level documents
 
@@ -43,8 +44,10 @@ and the JSON diverge, so stale or typed-in numbers cannot land.
 ## Editing
 
 Every file here except `_generated/` is hand-written. Keep the topic-per-file
-split, keep relative links resolvable (checked by the `docs` arm:
-`uv run python scripts/gate.py docs`), and update this table plus
+split, keep relative links resolvable and the model parameter table consistent
+with `config.py` (both checked by the `docs` arm:
+`uv run python scripts/gate.py docs`, which also rejects absolute host paths
+in the generated metrics), and update this table plus
 [`documentation-index.md`](documentation-index.md) when you add a page. When
 `config.py` changes a dimension or the MDP structure, update
 [`model.md`](reference/model.md) and [`../gnn/ant_colony_foraging.gnn.md`](../gnn/ant_colony_foraging.gnn.md)
