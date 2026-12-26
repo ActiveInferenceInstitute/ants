@@ -16,9 +16,9 @@ Exit codes: 0 pass, 1 link or metrics failure.
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -88,29 +88,9 @@ def _cell(value: str) -> str:
     return value.replace("|", "\\|")
 
 
-def _config_symbols() -> tuple[set[str], dict[str, object]]:
-    tree = ast.parse(CONFIG_SOURCE.read_text(encoding="utf-8"))
-    names: set[str] = set()
-    literals: dict[str, object] = {}
-    for node in tree.body:
-        target = None
-        if isinstance(node, ast.Assign) and len(node.targets) == 1:
-            target = node.targets[0]
-        elif isinstance(node, ast.AnnAssign):
-            target = node.target
-        if isinstance(target, ast.Name):
-            names.add(target.id)
-            if node.value is not None:
-                try:
-                    literals[target.id] = ast.literal_eval(node.value)
-                except (ValueError, SyntaxError):
-                    pass
-    return names, literals
-
-
 def model_parameter_problems() -> list[str]:
     """Check the model reference's parameter table against ``config.py``."""
-    names, literals = _config_symbols()
+    values = runpy.run_path(str(CONFIG_SOURCE))
     problems: list[str] = []
     try:
         reference = MODEL_REFERENCE.relative_to(REPO_ROOT)
@@ -119,12 +99,12 @@ def model_parameter_problems() -> list[str]:
     text = MODEL_REFERENCE.read_text(encoding="utf-8")
     for match in PARAMETER_ROW.finditer(text):
         name, documented = match.group(1), match.group(2).strip()
-        if name not in names:
+        if name not in values:
             problems.append(f"{reference} documents unknown config parameter {name}")
-        elif name in literals and str(literals[name]) != documented:
+        elif str(values[name]) != documented:
             problems.append(
-                f"{reference} documents {name} as "
-                f"{documented}, but config.py defines {literals[name]}"
+                f"{reference} documents {name} as {documented}, "
+                f"but config.py defines {values[name]}"
             )
     return problems
 

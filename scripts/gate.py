@@ -232,43 +232,105 @@ def _fetch_pinned(pin: dict[str, str]) -> Path:
     return root
 
 
-def _gnn_venv(root: Path) -> Path:
-    """Return the pinned-extractor interpreter, provisioning it once.
+def _runtime_matches(interpreter: Path, requirements: bytes) -> bool:
+    """Check that the interpreter can import the exact runtime without invoking uv."""
+    pins = [
+        line
+        for raw in requirements.decode("utf-8").splitlines()
+        if (line := raw.strip()) and not line.startswith("#")
+    ]
+    if not pins or any(not re.fullmatch(r"[\w.-]+==[\w.!+-]+", pin) for pin in pins):
+        return False
+    probe = (
+        "import sys\n"
+        "from importlib import import_module\n"
+        "from importlib.metadata import version\n"
+        "for pin in sys.argv[1:]:\n"
+        "    name, expected = pin.split('==', 1)\n"
+        "    if version(name) != expected:\n"
+        "        sys.exit(1)\n"
+        "    import_module(name.replace('-', '_'))\n"
+    )
+    try:
+        result = subprocess.run(
+            [str(interpreter), "-I", "-c", probe, *pins],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    except OSError:
+        return False
+    return result.returncode == 0
 
-    The runtime dependencies are exact pins from ``gnn/runtime-requirements.txt``
-    rather than unpinned names, so provisioning is repeatable and a change to
-    the runtime needs a matching change to the reviewed requirement file. The
-    requirements digest is recorded beside the interpreter and any mismatch
-    reprovisions the environment instead of reusing stale packages.
-    """
+
+def _gnn_venv(root: Path) -> Path:
+    """Return the pinned interpreter, reusing an exact runtime if already installed."""
 
     venv = CACHE / "gnn-venv"
     interpreter = venv / "bin" / "python"
     stamp = venv / "runtime-requirements.sha256"
-    digest = hashlib.sha256(GNN_REQUIREMENTS.read_bytes()).hexdigest()
+    requirements = GNN_REQUIREMENTS.read_bytes()
+    # Digest-only stamps predate the import probe and must be revalidated.
+    verified_stamp = f"{hashlib.sha256(requirements).hexdigest()}\n# imports verified\n"
     try:
-        recorded = stamp.read_text(encoding="utf-8").strip()
+        recorded = stamp.read_text(encoding="utf-8")
     except OSError:
         recorded = ""
-    if interpreter.is_file() and recorded == digest:
-        return interpreter
-    if venv.exists():
-        shutil.rmtree(venv)
-    _must(["uv", "venv", "--python", sys.executable, "--no-project", str(venv)])
-    _must(
-        [
-            "uv",
-            "pip",
-            "install",
-            "--python",
-            str(interpreter),
-            "--no-deps",
-            "-r",
-            str(GNN_REQUIREMENTS),
-        ]
-    )
-    stamp.parent.mkdir(parents=True, exist_ok=True)
-    stamp.write_text(f"{digest}\n", encoding="utf-8")
+    if interpreter.is_file():
+        if recorded == verified_stamp:
+            return interpreter
+        if _runtime_matches(interpreter, requirements):
+            stamp.write_text(verified_stamp, encoding="utf-8")
+            return interpreter
+
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=CACHE, prefix="gnn-venv-") as staging:
+        replacement = Path(staging) / venv.name
+        _must(
+            [
+                "uv",
+                "venv",
+                "--python",
+                sys.executable,
+                "--no-project",
+                "--relocatable",
+                str(replacement),
+            ]
+        )
+        _must(
+            [
+                "uv",
+                "pip",
+                "install",
+                "--python",
+                str(replacement / "bin" / "python"),
+                "--no-deps",
+                "-r",
+                str(GNN_REQUIREMENTS),
+            ]
+        )
+        if not _runtime_matches(replacement / "bin" / "python", requirements):
+            raise SystemExit("provisioned GNN runtime failed the pinned version and import check")
+        (replacement / stamp.name).write_text(verified_stamp, encoding="utf-8")
+
+        if not venv.exists():
+            replacement.rename(venv)
+            return interpreter
+
+        # Keep the backup outside staging so failed rollback cannot delete it.
+        backup = Path(tempfile.mkdtemp(dir=CACHE, prefix="gnn-venv-backup-"))
+        previous = backup / venv.name
+        try:
+            venv.rename(previous)
+            replacement.rename(venv)
+        except BaseException:
+            if previous.exists() and not venv.exists():
+                previous.rename(venv)
+            if not previous.exists():
+                backup.rmdir()
+            raise
+        shutil.rmtree(backup)
     return interpreter
 
 

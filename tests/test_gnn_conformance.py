@@ -110,10 +110,17 @@ def test_equations_penalize_the_opposite_action() -> None:
     assert "[a = previous action]" not in equations
 
 
-def test_checks_the_selected_models_equations(extracted_model: dict) -> None:
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "softmax(-G + ln E)",
+        "softmax(-G + ln E - 20 * [a = OPPOSITE_ACTIONS[u_{t-1}]] - 20 * [a = u_{t-1}])",
+    ],
+)
+def test_checks_the_selected_models_equations(extracted_model: dict, expression: str) -> None:
     selected = {
         **extracted_model,
-        "equations": "# Q(pi) = softmax(-G + ln E)\n# OPPOSITE_ACTIONS[u] reverses action u",
+        "equations": f"# Q(pi) = {expression}\n# OPPOSITE_ACTIONS[u] reverses action u",
     }
     with pytest.raises(ConformanceError, match="Equations must penalize"):
         check_conformance(selected)
